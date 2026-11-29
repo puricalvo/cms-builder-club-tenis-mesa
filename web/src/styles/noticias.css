@@ -65,6 +65,32 @@
   color: #091d36;
 }
 
+/* Resumen de las noticias y alineación de tarjetas */
+
+.news-grid .news-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.news-grid .news-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.news-grid .news-description {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.news-grid .news-more {
+  margin-top: auto;
+  padding-top: 15px;
+  align-self: flex-start;
+}
+
 /* RESPONSIVE */
 
 @media (max-width: 900px) {

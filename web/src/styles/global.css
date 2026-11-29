@@ -536,6 +536,8 @@ img {
   border-radius: var(--radius);
   border: 1px solid var(--border);
   transition: transform .25s, box-shadow .25s;
+  display: flex;
+  flex-direction: column;
 }
 
 .news-card:hover {
@@ -552,6 +554,9 @@ img {
 
 .news-content {
   padding: 23px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
 }
 
 .news-category {
@@ -576,11 +581,16 @@ img {
   color: var(--muted);
   font-size: 12px;
   line-height: 1.8;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .news-more {
   display: inline-block;
-  margin-top: 18px;
+  margin-top: auto;
+  padding-top: 18px;
   color: var(--blue);
   font-size: 12px;
   font-weight: 800;

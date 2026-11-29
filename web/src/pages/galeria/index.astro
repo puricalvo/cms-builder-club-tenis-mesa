@@ -51,7 +51,9 @@ const fotografias = (
       }));
     })
   )
-).flat();
+).flat().sort((a, b) =>
+  String(b.fecha ?? "").localeCompare(String(a.fecha ?? ""))
+);
 
 
 ---
@@ -71,8 +73,8 @@ const fotografias = (
       </div>
 
         <div class="galeria-grid">
-            {fotografias.map((foto: any) => (
-                <div class="galeria-card">
+            {fotografias.map((foto: any, index: number) => (
+          <div class="galeria-card" hidden={index >= 20}>
             <a href={foto.enlace} class="galeria-enlace">
                 <img
                 src={foto.imagen}
@@ -108,9 +110,21 @@ const fotografias = (
                     <path d="m21 21-4.35-4.35" />
                 </svg>
             </button>
-        </div>
+          </div>
             ))}
         </div>
+
+        {fotografias.length > 20 && (
+        <div class="galeria-cargar-mas">
+          <button
+            type="button"
+            id="cargar-mas-fotos"
+            class="galeria-volver"
+          >
+            Cargar más fotos ↓
+          </button>
+        </div>
+      )}
 
          <!-- Botón volver al inicio -->
         <div class="galeria-back">
@@ -152,6 +166,25 @@ const fotografias = (
   const imagenVisor = document.querySelector<HTMLImageElement>("#galeria-visor-imagen");
   const botonCerrar = document.querySelector<HTMLButtonElement>(".galeria-visor-cerrar");
   const botonesLupa = document.querySelectorAll<HTMLButtonElement>(".galeria-lupa");
+
+  // Cargar más fotografías
+  const botonCargarMas = document.querySelector<HTMLButtonElement>(
+    "#cargar-mas-fotos"
+  );
+
+  botonCargarMas?.addEventListener("click", () => {
+    const fotosOcultas = Array.from(
+      document.querySelectorAll<HTMLElement>(".galeria-card[hidden]")
+    );
+
+    fotosOcultas.slice(0, 10).forEach((foto) => {
+      foto.hidden = false;
+    });
+
+    if (!document.querySelector(".galeria-card[hidden]")) {
+      botonCargarMas.hidden = true;
+    }
+  });
 
   function cerrarVisor() {
     if (!visor) return;

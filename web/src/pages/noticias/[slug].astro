@@ -42,6 +42,10 @@ const title = decode(noticia.title_noticia ?? "");
 const subtitle = decode(noticia.subtitle_noticia ?? "");
 const description = decode(noticia.description_noticia ?? "");
 const image = decode(noticia.image_noticia ?? "");
+const paragraphs = description
+  .split(/\r?\n\s*\r?\n/)
+  .map((paragraph) => paragraph.trim())
+  .filter(Boolean);
 ---
 
 <Layout
@@ -55,8 +59,8 @@ const image = decode(noticia.image_noticia ?? "");
 
       <article class="news-article">
 
-        <a href="/" class="text-link back-link">
-          ← Volver a Inicio
+        <a href="/noticias" class="text-link back-link" id="volver-noticia">
+          ← Volver a Noticias
         </a>
 
         <header class="article-header">
@@ -69,9 +73,7 @@ const image = decode(noticia.image_noticia ?? "");
             {title}
           </h1>
 
-          <p class="article-subtitle">
-            {subtitle}
-          </p>
+          
 
         </header>
 
@@ -83,14 +85,15 @@ const image = decode(noticia.image_noticia ?? "");
           />
         )}
 
-        <div
-          class="article-description"
-          set:html={description}
-        ></div>
+        <div class="article-description">
+          {paragraphs.map((paragraph) => (
+            <p>{paragraph}</p>
+          ))}
+        </div>
 
         <div class="article-footer">
 
-          <a href="/noticias" class="noticia-volver">
+          <a href="/noticias" class="noticia-volver" id="volver-noticia-inferior">
             ← Volver a Noticias
           </a>
 
@@ -104,3 +107,18 @@ const image = decode(noticia.image_noticia ?? "");
 
 </Layout>
 
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const origen = params.get("origen");
+
+  const enlaces = document.querySelectorAll<HTMLAnchorElement>(
+    "#volver-noticia, #volver-noticia-inferior"
+  );
+
+  if (origen === "inicio") {
+    enlaces.forEach((enlace) => {
+      enlace.href = "/";
+      enlace.textContent = "← Volver al inicio";
+    });
+  }
+</script>

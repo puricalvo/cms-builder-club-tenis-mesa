@@ -190,6 +190,24 @@
   line-height: 1.7;
 }
 
+/* CARGAR MÁS FOTOGRAFÍAS */
+
+.galeria-card[hidden],
+#cargar-mas-fotos[hidden] {
+  display: none;
+}
+
+.galeria-cargar-mas {
+  display: flex;
+  justify-content: center;
+  margin: 30px 0;
+}
+
+#cargar-mas-fotos {
+  border: none;
+  cursor: pointer;
+}
+
 /* Adaptación a móviles */
 @media (max-width: 600px) {
   .galeria-visor:not([hidden]) {
