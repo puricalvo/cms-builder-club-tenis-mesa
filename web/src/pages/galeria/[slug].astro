@@ -103,6 +103,8 @@ const fotografias = esTodosLosEventos
     ? await getTable(nombreTabla)
     : [];
 
+  const fotosIniciales = 20;
+
 ---
 
 <Layout title={`${pagina.title_page} | CTM San Juan`}>
@@ -110,14 +112,21 @@ const fotografias = esTodosLosEventos
   <section class="section galeria-evento">
     <div class="container">
 
+      <a href="/galeria" class="evento-volver-superior">
+        ← Volver a Galería
+      </a>
+
       <div class="evento-cabecera">
         <span class="eyebrow">Galería de eventos</span>
         <h1>{pagina.title_page}</h1>
       </div>
 
         <div class="eventos-grid">
-            {fotografias.map((foto: any) => (
-                <article class="evento-card">
+            {fotografias.map((foto: any, indice: number) => (
+            <article
+                class="evento-card"
+                hidden={indice >= fotosIniciales}
+            >
                     {esTodosLosEventos ? (
                         <a href={foto.enlace} class="galeria-enlace">
                         <img
@@ -153,6 +162,15 @@ const fotografias = esTodosLosEventos
             ))}
 
         </div>
+
+        {fotografias.length > fotosIniciales && (
+          <div class="evento-cargar-mas">
+            <button id="cargar-mas-eventos" type="button">
+              Cargar más fotos ↓
+            </button>
+          </div>
+        )}
+
       <a href="/galeria" class="evento-volver">
         ← Volver a Galería
       </a>
@@ -161,3 +179,23 @@ const fotografias = esTodosLosEventos
   </section>
 
 </Layout>
+
+<script>
+  const boton = document.querySelector<HTMLButtonElement>(
+    "#cargar-mas-eventos"
+  );
+
+  boton?.addEventListener("click", () => {
+    const fotosOcultas = Array.from(
+      document.querySelectorAll<HTMLElement>(".evento-card[hidden]")
+    );
+
+    fotosOcultas.slice(0, 10).forEach((foto) => {
+      foto.hidden = false;
+    });
+
+    if (!document.querySelector(".evento-card[hidden]")) {
+      boton.hidden = true;
+    }
+  });
+</script>

@@ -55,7 +55,7 @@ const fotografias = (
   String(b.fecha ?? "").localeCompare(String(a.fecha ?? ""))
 );
 
-
+const fotosIniciales = 20;
 ---
 
 <Layout title="Galería | CTM San Juan">
@@ -74,7 +74,7 @@ const fotografias = (
 
         <div class="galeria-grid">
             {fotografias.map((foto: any, index: number) => (
-          <div class="galeria-card" hidden={index >= 20}>
+          <div class="galeria-card" hidden={index >= fotosIniciales}>
             <a href={foto.enlace} class="galeria-enlace">
                 <img
                 src={foto.imagen}
@@ -114,7 +114,7 @@ const fotografias = (
             ))}
         </div>
 
-        {fotografias.length > 20 && (
+        {fotografias.length > fotosIniciales && (
         <div class="galeria-cargar-mas">
           <button
             type="button"
