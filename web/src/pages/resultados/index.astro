@@ -27,6 +27,19 @@ const resultados = registros
     partido.status.trim().toLowerCase() === "finalizado"
   )
   .sort((a: any, b: any) => b.date.localeCompare(a.date));
+
+ // Número de resultados visibles inicialmente
+const resultadosIniciales = 12;
+
+// Obtener los meses disponibles
+const meses = [...new Set<string>(
+  resultados.map((partido: any) => partido.date.slice(0, 7))
+)].filter(Boolean).sort().reverse();
+
+// Obtener las categorías disponibles
+const categorias = [...new Set<string>(
+  resultados.map((partido: any) => partido.category.trim())
+)].filter(Boolean).sort();
 ---
 
 <Layout title="Resultados | CTM San Juan">
@@ -40,13 +53,48 @@ const resultados = registros
         </p>
       </header>
 
+      <div class="results-filters">
+
+        <div class="results-filter">
+          <label for="filtro-mes">Seleccionar mes</label>
+
+          <select id="filtro-mes">
+            <option value="">Todos los meses</option>
+
+            {meses.map((mes) => (
+              <option value={mes}>
+                {new Date(`${mes}-01T12:00:00`).toLocaleDateString(
+                  "es-ES",
+                  { month: "long", year: "numeric" }
+                )}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div class="results-filter">
+          <label for="filtro-equipo">Seleccionar equipo</label>
+
+          <select id="filtro-equipo">
+            <option value="">Todos los equipos</option>
+
+            {categorias.map((categoria) => (
+              <option value={categoria}>
+                {categoria}
+              </option>
+            ))}
+          </select>
+        </div>
+
+      </div>
+
         <div class="results-grid">
             {resultados.length === 0 ? (
                <p class="results-empty">
                 Todavía no hay resultados disponibles.
               </p>
             ) : (
-                resultados.map((partido: any) => {
+                resultados.map((partido: any, index: number) => {
                 const esVisitante =
                     partido.homeAway.trim().toLowerCase() === "visitante";
 
@@ -59,7 +107,12 @@ const resultados = registros
                     : partido.opponent;
 
                 return (
-                    <article class="result-card">
+                    <article
+                      class="result-card"
+                      data-mes={partido.date.slice(0, 7)}
+                      data-equipo={partido.category.trim()}
+                      hidden={index >= resultadosIniciales}
+                    >
 
                     <div class="result-card-header">
                         <span>{partido.category}</span>
@@ -94,7 +147,17 @@ const resultados = registros
                 );
                 })
             )}
-                </div>
+        </div>
+
+        <div class="results-cargar-mas" hidden>
+          <button
+            type="button"
+            id="cargar-mas-resultados"
+            class="evento-volver"
+          >
+            Cargar más resultados ↓
+          </button>
+        </div>
 
         <div class="results-back">
           <a href="/" class="evento-volver">
@@ -105,3 +168,72 @@ const resultados = registros
     </div>
   </section>
 </Layout>
+
+<script>
+  const filtroMes = document.querySelector<HTMLSelectElement>(
+    "#filtro-mes"
+  );
+
+  const filtroEquipo = document.querySelector<HTMLSelectElement>(
+    "#filtro-equipo"
+  );
+
+  const tarjetas = document.querySelectorAll<HTMLElement>(
+    ".result-card"
+  );
+
+  const botonCargarMas = document.querySelector<HTMLButtonElement>(
+    "#cargar-mas-resultados"
+  );
+
+  const contenedorBoton = document.querySelector<HTMLElement>(
+    ".results-cargar-mas"
+  );
+
+  const resultadosIniciales = 12;
+  let limite = resultadosIniciales;
+
+  function filtrarResultados() {
+    const mes = filtroMes?.value || "";
+    const equipo = filtroEquipo?.value || "";
+    const hayFiltros = Boolean(mes || equipo);
+
+    let coincidencias = 0;
+
+    tarjetas.forEach((tarjeta) => {
+      const coincideMes =
+        !mes || tarjeta.dataset.mes === mes;
+
+      const coincideEquipo =
+        !equipo || tarjeta.dataset.equipo === equipo;
+
+      const coincide = coincideMes && coincideEquipo;
+
+      if (coincide) {
+        coincidencias++;
+      }
+
+      tarjeta.hidden = !coincide || coincidencias > limite;
+    });
+
+    if (contenedorBoton) {
+      contenedorBoton.hidden =
+        !hayFiltros || coincidencias <= limite;
+    }
+  }
+
+  function cambiarFiltro() {
+    limite = resultadosIniciales;
+    filtrarResultados();
+  }
+
+  filtroMes?.addEventListener("change", cambiarFiltro);
+  filtroEquipo?.addEventListener("change", cambiarFiltro);
+
+  botonCargarMas?.addEventListener("click", () => {
+    limite += 12;
+    filtrarResultados();
+  });
+
+  filtrarResultados();
+</script>
