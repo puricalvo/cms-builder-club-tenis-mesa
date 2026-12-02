@@ -103,9 +103,9 @@ class TemplateController{
 
 	static public function reduceText($value, $limit){
 
-		if(strlen($value) > $limit){
+		if(mb_strlen($value, "UTF-8") > $limit){
 
-			$value = substr($value, 0, $limit)."...";
+			$value = mb_substr($value, 0, $limit, "UTF-8")."...";
 		}
 
 		return $value;
