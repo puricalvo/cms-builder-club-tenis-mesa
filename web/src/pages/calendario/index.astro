@@ -64,14 +64,35 @@ const todayKey = [
   String(today.getDate()).padStart(2, "0")
 ].join("-");
 
-const proximosEventos = eventos.filter((evento: Evento) => {
-  const estado = evento.status.trim().toLowerCase();
+const partidosPorEquipo = new Map<string, number>();
 
-  return (
-    evento.date >= todayKey &&
-    estado === "programado"
-  );
-});
+const proximosEventos = eventos
+  .filter((evento: Evento) => {
+    const estado = evento.status.trim().toLowerCase();
+
+    return (
+      evento.date >= todayKey &&
+      estado === "programado"
+    );
+  })
+  .sort((a, b) =>
+    `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`)
+  )
+  .filter((evento: Evento) => {
+    const esPartido =
+      evento.type.trim().toLowerCase() === "partido";
+
+    if (!esPartido) return true;
+
+    const equipo = evento.category.trim().toLowerCase();
+    const cantidad = partidosPorEquipo.get(equipo) ?? 0;
+
+    if (cantidad >= 2) return false;
+
+    partidosPorEquipo.set(equipo, cantidad + 1);
+
+    return true;
+  });
 
 const formatDate = (date: string) => {
   const [year, month, day] = date.split("-").map(Number);
