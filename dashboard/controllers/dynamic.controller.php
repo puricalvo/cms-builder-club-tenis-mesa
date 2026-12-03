@@ -2,6 +2,27 @@
 
 class DynamicController{
 
+/*=============================================
+Convertir fecha española a formato MySQL
+=============================================*/
+
+static public function formatDateToMysql($value){
+
+    $value = trim($value);
+
+    if(empty($value)){
+        return $value;
+    }
+
+    $date = DateTime::createFromFormat("!d-m-Y", $value);
+
+    if($date && $date->format("d-m-Y") === $value){
+        return $date->format("Y-m-d");
+    }
+
+    return $value;
+}
+
 	/*=============================================
 	Gestión de datos dinámicos
 	=============================================*/	
@@ -45,7 +66,10 @@ class DynamicController{
 					}else if($value->type_column == "email"){
 
 						$fields.= $value->title_column."=".trim($_POST[$value->title_column])."&";
-	
+
+					}else if($value->type_column == "date"){
+
+						$fields.= $value->title_column."=".urlencode(self::formatDateToMysql($_POST[$value->title_column]))."&";
 
 					}else{
 					
@@ -103,6 +127,10 @@ class DynamicController{
 					}else if($value->type_column == "email"){
 
 						$fields[$value->title_column] = trim($_POST[$value->title_column]);
+
+					}else if($value->type_column == "date"){
+
+						$fields[$value->title_column] = self::formatDateToMysql($_POST[$value->title_column]);
 
 					}else{
 					

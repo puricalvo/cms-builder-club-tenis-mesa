@@ -59,7 +59,9 @@ if ($(".datepicker").length > 0) {
 
   $(".datepicker").datetimepicker({
     timepicker: false,
-    format: "Y-m-d",
+    format: "d-m-Y",
+    scrollInput: false,
+    scrollMonth: false,
   });
 }
 
@@ -72,6 +74,8 @@ if ($(".timepicker").length > 0) {
     datepicker: false,
     format: "H:i",
     step: 15,
+    scrollInput: false,
+    scrollTime: false,
   });
 }
 
@@ -84,6 +88,16 @@ if ($(".datetimepicker").length > 0) {
     format: "Y-m-d H:i",
   });
 }
+
+/*=============================================
+Evitar cambios numéricos con la rueda del ratón
+=============================================*/
+
+$(document).on("wheel", 'input[type="number"]', function () {
+  if (document.activeElement === this) {
+    this.blur();
+  }
+});
 
 /*=============================================
 Summernote
