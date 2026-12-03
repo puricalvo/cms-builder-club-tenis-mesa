@@ -338,11 +338,25 @@ class DynamicTablesController{
 
 									$HTMLTable .= '<input type="number" class="form-control form-control-sm rounded changeOrder" value="'.$value[$item->title_column].'" style="width:55px" idItem="'.base64_encode($value["id_".$module->suffix_module]).'" table="'.$module->title_module.'" suffix="'.$module->suffix_module.'" column="'.$item->title_column.'">';
 
+								/*=============================================
+								Contenido tipo Fecha
+								=============================================*/
+
+								}else if($item->type_column == "date"){
+
+									$fecha = urldecode($value[$item->title_column] ?? "");
+
+									if($fecha != "" && $fecha != "0000-00-00"){
+
+										$HTMLTable .= date("d-m-Y", strtotime($fecha));
+
+									}
+
 								}else{
 
-	        						$HTMLTable .= TemplateController::reduceText(urldecode($value[$item->title_column]),25); 
+									$HTMLTable .= TemplateController::reduceText(urldecode($value[$item->title_column]),25);
 
-	        					}
+								}
 
 	        					$HTMLTable .= '</td>';
 

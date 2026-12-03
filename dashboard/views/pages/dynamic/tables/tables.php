@@ -545,11 +545,25 @@ Cargamos el módulo tabla
 											echo TemplateController::reduceText(htmlentities(urldecode($value[$item->title_column])),25); 
 
 
+										/*=============================================
+										Contenido tipo Fecha
+										=============================================*/
+
+										}else if($item->type_column == "date"){
+
+											$fecha = urldecode($value[$item->title_column] ?? "");
+
+											if($fecha != "" && $fecha != "0000-00-00"){
+
+												echo date("d-m-Y", strtotime($fecha));
+
+											}
+
 										}else{
 
-			        						echo TemplateController::reduceText(urldecode($value[$item->title_column]),25); 
+											echo TemplateController::reduceText(urldecode($value[$item->title_column]),25);
 
-			        					}
+										}
 
 
 		        						?> 
