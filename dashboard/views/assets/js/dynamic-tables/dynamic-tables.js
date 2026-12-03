@@ -177,7 +177,7 @@ Filtrar por fechas
 $("#daterange-btn").daterangepicker(
   {
     locale: {
-      format: "YYYY-MM-DD",
+      format: "DD-MM-YYYY",
       separator: " - ",
       applyLabel: "Aplicar",
       cancelLabel: "Cancelar",
@@ -235,8 +235,8 @@ $("#daterange-btn").daterangepicker(
 		Actualizando el selector de fechas
 		=============================================*/
 
-    $("#startDate").html(between1);
-    $("#endDate").html(between2);
+    $("#startDate").html(start.format("DD-MM-YYYY"));
+    $("#endDate").html(end.format("DD-MM-YYYY"));
 
     /*=============================================
 		Actualizando las fechas de los input ocultos

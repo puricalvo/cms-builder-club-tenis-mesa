@@ -143,9 +143,9 @@ Cargamos el módulo tabla
 								<i class="far fa-calendar-alt me-1"></i>
 
 								<small>
-									<span id="startDate"><?php echo date("Y-m-d", 0) ?></span>
+									<span id="startDate"><?php echo date("d-m-Y", 0) ?></span>
 									-
-									<span id="endDate"><?php echo date("Y-m-d") ?></span>
+									<span id="endDate"><?php echo date("d-m-Y") ?></span>
 									<i class="fas fa-caret-down ms-1"></i>
 								</small>
 
