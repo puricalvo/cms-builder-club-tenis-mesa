@@ -94,6 +94,38 @@ const proximosEventos = eventos
     return true;
   });
 
+  // Obtener las categorías dinámicamente desde el CMS
+  const ordenCategorias = [
+    ...new Set(
+      proximosEventos
+        .filter(
+          (evento) =>
+            evento.type.trim().toLowerCase() === "partido" &&
+            evento.category.trim() !== ""
+        )
+        .map((evento) => evento.category.trim())
+    )
+  ].sort((a, b) =>
+    a.localeCompare(b, "es", { numeric: true })
+  );
+
+  // Agrupar los próximos partidos por categoría
+  const proximosPorCategoria = ordenCategorias.map((categoria) => ({
+    categoria,
+    partidos: proximosEventos.filter(
+      (evento) =>
+        evento.type.trim().toLowerCase() === "partido" &&
+        evento.category.trim() === categoria
+    )
+  }));
+
+  // Conservar los demás eventos
+  const otrosEventos = proximosEventos.filter(
+    (evento) =>
+      evento.type.trim().toLowerCase() !== "partido" ||
+      evento.category.trim() === ""
+  );
+
 const formatDate = (date: string) => {
   const [year, month, day] = date.split("-").map(Number);
 
@@ -196,55 +228,78 @@ const formatDate = (date: string) => {
                   Todavía no hay eventos disponibles.
                 </p>
               ) : (
-                proximosEventos.map((evento) => (
-                  <article class="calendar-event">
+                [
+                  ...proximosPorCategoria,
+                  ...(otrosEventos.length > 0
+                    ? [{ categoria: "Otros eventos", partidos: otrosEventos }]
+                    : [])
+                ].map((grupo) => (
+                  <section class="calendar-category-card">
 
-                    <span class="calendar-event-type">
-                      {evento.type}
-                    </span>
-
-                    <h3 class="calendar-event-title">
-                      {evento.type.trim().toLowerCase() === "partido" && evento.opponent ? (
-                        <>
-                          {evento.homeAway.trim().toLowerCase() === "visitante"
-                            ? evento.opponent
-                            : "CTM San Juan"}
-
-                          <span class="match-vs">VS</span>
-
-                          {evento.homeAway.trim().toLowerCase() === "visitante"
-                            ? "CTM San Juan"
-                            : evento.opponent}
-                        </>
-                      ) : (
-                        evento.title
-                      )}
+                    <h3 class="calendar-category-title">
+                      {grupo.categoria}
                     </h3>
 
-                    {evento.category && (
-                      <span class="calendar-event-category">{evento.category}</span>
-                    )}
+                    <div class="calendar-category-events">
 
-                    <div class="calendar-event-meta">
-                      <p>📅 {formatDate(evento.date)}</p>
-                      {evento.time && <p>🕒 {evento.time} h</p>}
-                      {evento.location && <p>📍 {evento.location}</p>}
-                      {evento.status && (
-                        <p>
-                            Estado:{" "}
-                            <span class={`calendar-event-status ${evento.status.trim().toLowerCase()}`}>
-                            {evento.status}
+                      {grupo.partidos.map((evento) => (
+                        <article class="calendar-event">
+
+                          <span class="calendar-event-type">
+                            {evento.type}
+                          </span>
+
+                          <h3 class="calendar-event-title">
+                            {evento.type.trim().toLowerCase() === "partido" && evento.opponent ? (
+                              <>
+                                {evento.homeAway.trim().toLowerCase() === "visitante"
+                                  ? evento.opponent
+                                  : "CTM San Juan"}
+
+                                <span class="match-vs">VS</span>
+
+                                {evento.homeAway.trim().toLowerCase() === "visitante"
+                                  ? "CTM San Juan"
+                                  : evento.opponent}
+                              </>
+                            ) : (
+                              evento.title
+                            )}
+                          </h3>
+
+                          {otrosEventos.includes(evento) && evento.category && (
+                            <span class="calendar-event-category">
+                              {evento.category}
                             </span>
-                        </p>
-                      )}
+                          )}
+
+                          <div class="calendar-event-meta">
+                            <p>📅 {formatDate(evento.date)}</p>
+
+                            {evento.time && <p>🕒 {evento.time} h</p>}
+
+                            {evento.location && <p>📍 {evento.location}</p>}
+
+                            {evento.status && (
+                              <p>
+                                Estado:{" "}
+                                <span class={`calendar-event-status ${evento.status.trim().toLowerCase()}`}>
+                                  {evento.status}
+                                </span>
+                              </p>
+                            )}
+                          </div>
+
+                        </article>
+                      ))}
+
                     </div>
 
-                  </article>
+                  </section>
                 ))
               )
             }
           </div>
-
         </aside>
 
       </div>
@@ -394,12 +449,11 @@ const filterEventsByDate = (selectedDate: string) => {
         meta.appendChild(statusRow);
     }
 
-    article.append(type);
-
     if (evento.category) {
-    article.appendChild(category);
+      article.appendChild(category);
     }
 
+    article.append(type);
     article.append(title, meta);
     eventsContainer.appendChild(article);
   });
