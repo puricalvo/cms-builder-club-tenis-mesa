@@ -17,13 +17,16 @@
   text-align: left;
 }
 
-/* Cuadrícula de fotografías */
+/* Cuadrícula de fotografías - Masonry */
 .eventos-grid {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 20px;
-  align-items: stretch;
+  column-count: 4;
+  column-gap: 12px;
+}
+
+.eventos-grid > .evento-card {
+  break-inside: avoid;
+  width: 100%;
+  margin-bottom: 12px;
 }
 
 /* Tarjeta del evento */
@@ -54,17 +57,14 @@
   display: none;
 }
 
-/* Fotografía del evento */
+//* Fotografía del evento */
 .evento-card img {
   display: block;
   width: 100%;
-  height: 190px;
-  object-fit: cover;
-  background: var(--blue-light);
+  height: auto;
   border-radius: 0;
   margin: 0;
 }
-
 
 /* Título del evento */
 .evento-card h2 {
@@ -174,8 +174,8 @@
 
 /* Tablet */
 @media (max-width: 900px) {
-  .evento-card {
-    flex-basis: calc((100% - 20px) / 2);
+  .eventos-grid {
+    column-count: 2;
   }
 }
 
@@ -185,8 +185,11 @@
     padding: 25px 0;
   }
 
+  .eventos-grid {
+    column-count: 1;
+  }
+
   .evento-card {
-    flex-basis: 100%;
     padding: 0;
   }
 

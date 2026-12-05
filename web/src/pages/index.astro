@@ -96,6 +96,8 @@ const todayKey = [
   String(today.getDate()).padStart(2, "0")
 ].join("-");
 
+const categoriasMostradas = new Set<string>();
+
 const matches = calendariosCMS
   .map((registro: any) => ({
     league: decode(registro.category_calendario ?? ""),
@@ -114,11 +116,24 @@ const matches = calendariosCMS
     match.type.trim().toLowerCase() === "partido"
   )
   .sort((a: any, b: any) =>
-    `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`)
+  `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`)
   )
-  .map((match: any) => {
-  const esVisitante =
-    match.homeAway.trim().toLowerCase() === "visitante";
+  .filter((match: any) => {
+    const categoria = match.league.trim().toLowerCase();
+
+    if (!categoria || categoriasMostradas.has(categoria)) {
+      return false;
+    }
+
+     categoriasMostradas.add(categoria);
+      return true;
+    })
+    .sort((a: any, b: any) =>
+      a.league.trim().localeCompare(b.league.trim(), "es", { numeric: true })
+    )
+    .map((match: any) => {
+    const esVisitante =
+      match.homeAway.trim().toLowerCase() === "visitante";
 
   return {
     ...match,

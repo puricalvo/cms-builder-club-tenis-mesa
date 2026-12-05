@@ -149,6 +149,13 @@ const categorias = [...new Set<string>(
             )}
         </div>
 
+        <div id="resultados-sin-coincidencias" class="results-empty" hidden>
+          <h3>No hay resultados disponibles</h3>
+          <p>
+            No hay partidos finalizados para los filtros seleccionados.
+          </p>
+        </div>
+
         <div class="results-cargar-mas" hidden>
           <button
             type="button"
@@ -190,6 +197,10 @@ const categorias = [...new Set<string>(
     ".results-cargar-mas"
   );
 
+  const mensajeSinResultados = document.querySelector<HTMLElement>(
+    "#resultados-sin-coincidencias"
+  );
+
   const resultadosIniciales = 12;
   let limite = resultadosIniciales;
 
@@ -215,6 +226,11 @@ const categorias = [...new Set<string>(
 
       tarjeta.hidden = !coincide || coincidencias > limite;
     });
+
+    if (mensajeSinResultados) {
+      mensajeSinResultados.hidden =
+        !hayFiltros || coincidencias !== 0;
+    }
 
     if (contenedorBoton) {
       contenedorBoton.hidden =

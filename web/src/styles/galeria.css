@@ -228,7 +228,14 @@
   }
 }
 
-/* Tablet */
+/* Tablet grande */
+@media (max-width: 1200px) {
+  .galeria-grid {
+    columns: 3;
+  }
+}
+
+/* Tablet pequeña */
 @media (max-width: 900px) {
   .galeria-grid {
     columns: 2;

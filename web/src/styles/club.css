@@ -241,16 +241,19 @@
     gap: 35px;
   }
 
-  .club-card-grid {
-    grid-template-columns: 1fr;
-  }
-
+ 
   .club-hero {
     padding: 80px 0;
   }
 
   .club-hero p {
     font-size: 16px;
+  }
+}
+
+ @media (max-width: 600px) {
+  .club-card-grid {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -268,7 +271,7 @@
   }
 }
 
-@media (min-width: 769px) {
+@media (min-width: 601px) {
   .club-objectives .club-info-card:last-child:nth-child(odd) {
     grid-column: 1 / -1;
     width: calc((100% - 22px) / 2);
