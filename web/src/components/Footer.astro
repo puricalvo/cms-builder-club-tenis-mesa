@@ -1,22 +1,44 @@
+---
+interface Props {
+  escudoClub?: string;
+  nombreClub?: string;
+  localidadClub?: string;
+  provinciaClub?: string;
+  footerSubtitle?: string;
+  footerDescription?: string;
+}
+
+const {
+  escudoClub = "/images/escudo-club.png",
+  nombreClub = "Club de Tenis de Mesa",
+  localidadClub = "",
+  provinciaClub = "",
+  footerSubtitle = "CLUB DE TENIS DE MESA",
+  footerDescription = "Pasión por el tenis de mesa. Deporte, esfuerzo y compañerismo."
+} = Astro.props;
+
+const ubicacionClub = [localidadClub, provinciaClub]
+  .filter(Boolean)
+  .join(" · ");
+---
 
 <footer class="site-footer">
   <div class="footer-main">
 
     <div class="footer-brand">
       <img
-        src="/images/escudo-club.png"
-        alt="Escudo CTM San Juan"
+        src={escudoClub}
+        alt={`Escudo de ${nombreClub}`}
       />
 
       <div>
-        <strong>CTM SAN JUAN</strong>
-        <span>CLUB DE TENIS DE MESA</span>
+        <strong>{nombreClub.toUpperCase()}</strong>
+        <span>{footerSubtitle}</span>
       </div>
     </div>
 
     <div class="footer-description">
-      Pasión por el tenis de mesa.
-      Deporte, esfuerzo y compañerismo en San Juan de Aznalfarache.
+      {footerDescription}
     </div>
 
     <div class="footer-links">
@@ -33,7 +55,7 @@
   </div>
 
   <div class="footer-bottom">
-    <span>© {new Date().getFullYear()} CTM San Juan. Todos los derechos reservados.</span>
-    <span>San Juan de Aznalfarache · Sevilla</span>
+    <span>© {new Date().getFullYear()} {nombreClub}. Todos los derechos reservados.</span>
+    <span>{ubicacionClub}</span>
   </div>
 </footer>

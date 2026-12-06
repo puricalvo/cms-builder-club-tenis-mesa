@@ -78,6 +78,8 @@ const fotografias = esTodosLosEventos
   ? (
       await Promise.all(
         modulosGaleria.map(async (modulo: any) => {
+         
+
           const registros = await getTable(modulo.title_module);
           const sufijo = modulo.suffix_module;
 
@@ -181,21 +183,65 @@ const fotografias = esTodosLosEventos
 </Layout>
 
 <script>
+  const grid = document.querySelector<HTMLElement>(
+    ".eventos-grid"
+  );
+
   const boton = document.querySelector<HTMLButtonElement>(
     "#cargar-mas-eventos"
   );
 
+  const tarjetas = Array.from(
+    document.querySelectorAll<HTMLElement>(".evento-card")
+  );
+
+  // Calcular la altura de cada tarjeta Masonry
+  function ajustarMasonry() {
+    if (!grid) return;
+
+    tarjetas.forEach((tarjeta) => {
+      if (tarjeta.hidden) return;
+
+      const altura = tarjeta.offsetHeight;
+      const espacio = 12;
+
+      tarjeta.style.gridRowEnd =
+        `span ${Math.ceil(altura + espacio)}`;
+    });
+  }
+
+  // Recalcular cuando cambie el tamaño de las tarjetas
+  const observador = new ResizeObserver(() => {
+    ajustarMasonry();
+  });
+
+  tarjetas.forEach((tarjeta) => {
+    observador.observe(tarjeta);
+  });
+
+  // Ajustar al cargar la página
+  window.addEventListener("load", ajustarMasonry);
+
+  // Ajustar al cambiar el tamaño de la pantalla
+  window.addEventListener("resize", ajustarMasonry);
+
+  // Cargar más fotografías
   boton?.addEventListener("click", () => {
-    const fotosOcultas = Array.from(
-      document.querySelectorAll<HTMLElement>(".evento-card[hidden]")
+    const fotosOcultas = tarjetas.filter(
+      (foto) => foto.hidden
     );
 
     fotosOcultas.slice(0, 10).forEach((foto) => {
       foto.hidden = false;
     });
 
-    if (!document.querySelector(".evento-card[hidden]")) {
+    ajustarMasonry();
+
+    if (!tarjetas.some((foto) => foto.hidden)) {
       boton.hidden = true;
     }
   });
+
+  // Ajuste inicial
+  ajustarMasonry();
 </script>

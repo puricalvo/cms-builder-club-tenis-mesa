@@ -4,12 +4,34 @@ import Layout from "../layouts/Layout.astro";
 import { getTable } from "../services/pages";
 import { decode } from "../services/utils";
 
+// Recuperar la configuración del club desde el CMS
+const configuracionesCMS = await getTable("configuraciones");
+const configuracion = configuracionesCMS[0] ?? {};
+
+const clubName = decode(
+  configuracion.name_configuracion || "Club de Tenis de Mesa"
+);
+
+const clubCity = decode(
+  configuracion.city_configuracion || ""
+);
+
 // Recuperar las noticias desde el CMS
 const noticiasCMS = await getTable("noticias");
 
 // Recuperar los datos de la portada desde el CMS
 const inicioCMS = await getTable("inicios");
 const inicio = inicioCMS[0] ?? {};
+
+// Metadatos SEO de la portada desde el CMS
+const seoTitle = decode(
+  inicio.seo_title_inicio || "Club de Tenis de Mesa"
+);
+
+const seoDescription = decode(
+  inicio.seo_description_inicio ||
+  "Web oficial del club de tenis de mesa. Consulta partidos, resultados y noticias."
+);
 
 // Recuperar los partidos del calendario desde el CMS
 const calendariosCMS = await getTable("calendarios");
@@ -20,16 +42,16 @@ const heroTitle = decode(
 );
 
 const heroSubtitle = decode(
-  inicio.subtitle_inicio || "Club de Tenis de Mesa · Sevilla"
+  inicio.subtitle_inicio || "Club de Tenis de Mesa"
 );
 
 const heroDescription = decode(
   inicio.description_inicio ||
-  "Bienvenidos al Club de Tenis de Mesa San Juan. Un club donde el esfuerzo, la competición y el compañerismo se encuentran alrededor de una mesa."
+  `Bienvenidos a ${clubName}. Un club donde el esfuerzo, la competición y el compañerismo se encuentran alrededor de una mesa.`
 );
 
 const heroImage = decode(
-  inicio.image_inicio || "/images/portada-ctm-san-juan.avif"
+  inicio.image_inicio || ""
 );
 
 // Contenidos de la sección Nuestra identidad
@@ -38,20 +60,21 @@ const identityEyebrow = decode(
 );
 
 const identityTitle = decode(
-  inicio.identity_title_inicio || "SOMOS CTM SAN JUAN. SOMOS EQUIPO."
+  inicio.identity_title_inicio ||
+  `SOMOS ${clubName.toUpperCase()}. SOMOS EQUIPO.`
 );
 
 const identityDescription = decode(
   inicio.identity_description_inicio ||
-  "Representamos a San Juan de Aznalfarache con ilusión, esfuerzo y pasión por el tenis de mesa. Queremos seguir creciendo dentro y fuera de la competición."
+  "Representamos a nuestro municipio con ilusión, esfuerzo y pasión por el tenis de mesa. Queremos seguir creciendo dentro y fuera de la competición."
 );
 
 const identityButtonText = decode(
-  inicio.identity_button_text_inicio || "Descubre nuestro club"
+  inicio.identity_button_text_inicio || "Únete a nuestro club"
 );
 
 const identityButtonUrl = decode(
-  inicio.identity_button_url_inicio || "/club"
+  inicio.identity_button_url_inicio || "/contacto"
 );
 
 // Mantener EL TENIS destacado en amarillo
@@ -63,6 +86,7 @@ type NewsItem = {
   title: string;
   description: string;
   image: string;
+  imageFit: string;
   url: string;
 };
 
@@ -84,6 +108,7 @@ const news: NewsItem[] = noticiasCMS
     title: decode(noticia.title_noticia ?? ""),
     description: decode(noticia.description_noticia ?? ""),
     image: decode(noticia.image_noticia ?? ""),
+    imageFit: decode(noticia.image_fit_noticia || "cover"),
     url: `/noticias/${decode(noticia.slug_noticia)}`
   }));
 
@@ -103,7 +128,7 @@ const matches = calendariosCMS
     league: decode(registro.category_calendario ?? ""),
     date: String(registro.date_calendario ?? "").slice(0, 10),
     time: String(registro.time_calendario ?? "").slice(0, 5),
-    home: "CTM SAN JUAN",
+    home: clubName,
     away: decode(registro.opponent_calendario ?? ""),
     homeAway: decode(registro.home_away_calendario ?? ""),
     location: decode(registro.location_calendario ?? ""),
@@ -137,16 +162,16 @@ const matches = calendariosCMS
 
   return {
     ...match,
-    home: esVisitante ? match.away : "CTM SAN JUAN",
-    away: esVisitante ? "CTM SAN JUAN" : match.away,
+    home: esVisitante ? match.away : clubName,
+    away: esVisitante ? clubName : match.away,
     date: `${match.date.split("-").reverse().join("/")} · ${match.time}`
   };
 });
 ---
 
 <Layout
-  title="CTM San Juan | Club de Tenis de Mesa"
-  description="Web oficial del Club de Tenis de Mesa San Juan de Aznalfarache. Consulta partidos, resultados y noticias."
+  title={seoTitle}
+  description={seoDescription}
 >
 
   <!-- PORTADA -->
@@ -211,7 +236,7 @@ const matches = calendariosCMS
     <div class="intro-item">
       <span class="intro-number">03</span>
       <div>
-        <strong>SAN JUAN</strong>
+        <strong>{clubCity || "NUESTRO MUNICIPIO"}</strong>
         <small>Orgullo de nuestro municipio</small>
       </div>
     </div>
@@ -287,7 +312,7 @@ const matches = calendariosCMS
           <span class="eyebrow">Actualidad</span>
           <h2 class="section-title">Noticias del club</h2>
           <p class="section-description">
-            Toda la actualidad del CTM San Juan.
+            Toda la actualidad de {clubName}.
           </p>
         </div>
 
@@ -305,7 +330,12 @@ const matches = calendariosCMS
               <img
                 src={item.image}
                 alt={item.title}
-                class="news-image"
+                class:list={[
+                  "news-image",
+                  {
+                    "news-image--poster": item.imageFit === "contain"
+                  }
+                ]}
                 loading="lazy"
               />
             )}
@@ -339,8 +369,7 @@ const matches = calendariosCMS
 
   </section>
 
-  <!-- PRESENTACIÓN DEL CLUB -->
-
+  
   <!-- PRESENTACIÓN DEL CLUB -->
 
   <section class="club-banner">

@@ -12,10 +12,7 @@ interface Props {
   description?: string;
 }
 
-const {
-  title = "CTM San Juan | Club de Tenis de Mesa",
-  description = "Club de Tenis de Mesa de San Juan de Aznalfarache. Competición, deporte y pasión por el tenis de mesa."
-} = Astro.props;
+
 
 // Recuperar la configuración general del club
 const configuracionesCMS = await getTable("configuraciones");
@@ -28,13 +25,37 @@ const colorPrincipal = configuracion.primary_color_configuracion || "#091D36";
 const escudoClub =
   configuracion.logo_configuracion || "/images/escudo-club.png";
 
+// Favicon del club desde CMS Builder
+const faviconClub =
+  configuracion.favicon_configuracion || "/favicon.svg";
+
 // Nombre del club desde CMS Builder
 const nombreClub =
-  configuracion.name_configuracion || "CTM San Juan";
+  configuracion.name_configuracion || "Club de Tenis de Mesa";
+
 
 // Localidad del club desde CMS Builder
 const localidadClub =
-  configuracion.city_configuracion || "SAN JUAN DE AZNALFARACHE";
+  configuracion.city_configuracion || "";
+
+// Provincia del club desde CMS Builder
+const provinciaClub =
+  configuracion.province_configuracion || "";
+
+// Subtítulo del pie de página
+const footerSubtitle =
+  configuracion.footer_subtitle_configuracion || "CLUB DE TENIS DE MESA";
+
+// Descripción del pie de página
+const footerDescription =
+  configuracion.footer_description_configuracion ||
+  "Pasión por el tenis de mesa. Deporte, esfuerzo y compañerismo.";
+
+const {
+  title = `${nombreClub} | Club de Tenis de Mesa`,
+  description = `Web oficial de ${nombreClub}. Competición, deporte y pasión por el tenis de mesa en ${localidadClub}.`
+} = Astro.props;
+
 ---
 
 <!doctype html>
@@ -44,9 +65,9 @@ const localidadClub =
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="generator" content={Astro.generator} />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#102B50" />
+    <meta name="theme-color" content={colorPrincipal} />
 
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href={faviconClub} />
 
     <title>{title}</title>
 
@@ -69,7 +90,14 @@ const localidadClub =
       <slot />
     </main>
 
-    <Footer />
+    <Footer
+      escudoClub={escudoClub}
+      nombreClub={nombreClub}
+      localidadClub={localidadClub}
+      provinciaClub={provinciaClub}
+      footerSubtitle={footerSubtitle}
+      footerDescription={footerDescription}
+    />
     <BackToTop />
   </body>
 </html>

@@ -11,6 +11,7 @@ type Noticia = {
   subtitle_noticia: string;
   description_noticia: string;
   image_noticia: string;
+  image_fit_noticia?: string;
   slug_noticia: string;
   destacada_noticia: string;
   status_noticia: string;
@@ -67,7 +68,13 @@ const news: Noticia[] = noticias
                 <img
                   src={decode(item.image_noticia)}
                   alt={decode(item.title_noticia)}
-                  class="news-image"
+                  class:list={[
+                    "news-image",
+                    {
+                      "news-image--poster":
+                        decode(item.image_fit_noticia || "cover") === "contain"
+                    }
+                  ]}
                   loading="lazy"
                 />
               )}
