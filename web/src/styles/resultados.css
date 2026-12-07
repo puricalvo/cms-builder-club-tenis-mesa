@@ -68,7 +68,8 @@
 .result-team strong {
   color: #08264d;
   font-size: 1rem;
-  overflow-wrap: normal;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   word-break: normal;
   hyphens: none;
 }
@@ -94,6 +95,7 @@
   font-size: 0.85rem;
   margin-top: auto;
   min-height: 60px;
+  overflow-wrap: anywhere;
 }
 
 /* ESPACIADO DE LA SECCIÓN RESULTADOS */
@@ -303,4 +305,25 @@
   .result-team strong {
     font-size: 0.9rem;
   }
+}
+
+/* Comportamiento del botón en pantallas táctiles */
+
+@media (hover: none) {
+  .results-cargar-mas button:hover {
+    background: var(--color-club-primary, #091d36);
+    color: #ffffff;
+  }
+
+  .results-cargar-mas button:active {
+    background: var(--yellow);
+    color: var(--color-club-primary, #091d36);
+    transition: none;
+  }
+}
+
+/* Eliminar el resaltado táctil del navegador */
+
+.results-cargar-mas button {
+  -webkit-tap-highlight-color: transparent;
 }

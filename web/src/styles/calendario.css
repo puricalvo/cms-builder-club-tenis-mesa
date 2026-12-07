@@ -217,6 +217,7 @@ button.calendar-day:focus-visible,
   border: 1px solid #e2e8f0;
   border-radius: 12px;
   box-shadow: 0 8px 25px rgba(16, 43, 80, 0.06);
+  min-width: 0;
 }
 
 .calendar-event-type {
@@ -244,12 +245,16 @@ button.calendar-day:focus-visible,
   font-weight: 800;
   color: #102B50;
   margin-bottom: 10px;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  hyphens: none;
 }
 
 .calendar-event-meta {
   font-size: 0.9rem;
   color: #64748b;
   line-height: 1.8;
+  overflow-wrap: anywhere;
 }
 
 .calendar-empty {
@@ -320,16 +325,6 @@ button.calendar-day:focus-visible,
 .calendar-event-status.finalizado {
   background: #dcfce7;
   color: #166534;
-}
-
-/* Separación del VS entre equipos */
-
-.calendar-event-title .match-vs {
-  display: inline-block;
-  margin: 0 8px;
-  color: #e0ad00;
-  font-weight: 800;
-  transform: translateY(4px);
 }
 
 /* Botón volver al inicio */
@@ -452,9 +447,6 @@ button.calendar-day:focus-visible,
     line-height: 1.4;
   }
 
-  .calendar-event-title .match-vs {
-    margin: 0 4px;
-  }
 }
 
 
@@ -462,5 +454,64 @@ button.calendar-day:focus-visible,
   .calendar-nav-btn,
   button.calendar-day {
     transition: none;
+  }
+}
+
+/* DISTRIBUCIÓN DE LOS EQUIPOS EN LOS PARTIDOS */
+
+.calendar-match-teams {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  margin: 15px 0 22px;
+}
+
+.calendar-match-team {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  min-width: 0;
+}
+
+.calendar-match-team strong {
+  color: #08264d;
+  font-size: 1rem;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  hyphens: none;
+}
+
+.calendar-match-team small {
+  color: #64748b;
+  font-size: 0.7rem;
+}
+
+.calendar-match-vs {
+  background: #facc15;
+  color: #08264d;
+  border-radius: 10px;
+  padding: 12px 18px;
+  font-size: 1.2rem;
+  white-space: nowrap;
+}
+
+/* RESPONSIVE DE LOS ENFRENTAMIENTOS */
+
+@media (max-width: 600px) {
+  .calendar-match-teams {
+    gap: 8px;
+  }
+
+  .calendar-match-team strong {
+    font-size: 0.9rem;
+  }
+
+  .calendar-match-vs {
+    padding: 10px;
+    font-size: 1rem;
   }
 }

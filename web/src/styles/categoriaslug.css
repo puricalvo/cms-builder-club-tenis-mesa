@@ -206,3 +206,24 @@
     font-size: 1.15rem;
   }
 }
+
+/* Comportamiento del botón en pantallas táctiles */
+
+@media (hover: none) {
+  #cargar-mas-eventos:hover {
+    background: var(--color-club-primary, #091d36);
+    color: #ffffff;
+  }
+
+  #cargar-mas-eventos:active {
+    background: var(--yellow);
+    color: var(--color-club-primary, #091d36);
+    transition: none;
+  }
+}
+
+/* Eliminar el resaltado táctil del navegador */
+
+#cargar-mas-eventos {
+  -webkit-tap-highlight-color: transparent;
+}

@@ -306,3 +306,24 @@
   color: #091d36;
   text-decoration: none;
 }
+
+/* Comportamiento del botón en pantallas táctiles */
+
+@media (hover: none) {
+  .galeria-cargar-mas .galeria-volver:hover {
+    background: var(--color-club-primary, #091d36);
+    color: #ffffff;
+  }
+
+  .galeria-cargar-mas .galeria-volver:active {
+    background: var(--yellow);
+    color: var(--color-club-primary, #091d36);
+    transition: none;
+  }
+}
+
+/* Eliminar el resaltado táctil del navegador */
+
+.galeria-cargar-mas .galeria-volver {
+  -webkit-tap-highlight-color: transparent;
+}

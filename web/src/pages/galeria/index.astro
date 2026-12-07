@@ -153,7 +153,7 @@ const fotosIniciales = 20;
             ))}
         </div>
 
-        {fotografias.length > fotosIniciales && (
+        {fotografias.length > 6 && (
         <div class="galeria-cargar-mas">
           <button
             type="button"
@@ -206,24 +206,44 @@ const fotosIniciales = 20;
   const botonCerrar = document.querySelector<HTMLButtonElement>(".galeria-visor-cerrar");
   const botonesLupa = document.querySelectorAll<HTMLButtonElement>(".galeria-lupa");
 
-  // Cargar más fotografías
+  // Cargar más fotografías según el tamaño de pantalla
   const botonCargarMas = document.querySelector<HTMLButtonElement>(
     "#cargar-mas-fotos"
   );
 
-  botonCargarMas?.addEventListener("click", () => {
-    const fotosOcultas = Array.from(
-      document.querySelectorAll<HTMLElement>(".galeria-card[hidden]")
-    );
+  const tarjetas = document.querySelectorAll<HTMLElement>(
+    ".galeria-card"
+  );
 
-    fotosOcultas.slice(0, 10).forEach((foto) => {
-      foto.hidden = false;
+  function esMovil() {
+    return window.innerWidth <= 600;
+  }
+
+  let limite = esMovil() ? 6 : 20;
+
+  function mostrarFotografias() {
+    tarjetas.forEach((tarjeta, index) => {
+      tarjeta.hidden = index >= limite;
     });
 
-    if (!document.querySelector(".galeria-card[hidden]")) {
-      botonCargarMas.hidden = true;
+    if (botonCargarMas) {
+      botonCargarMas.hidden = tarjetas.length <= limite;
     }
+  }
+
+  botonCargarMas?.addEventListener("click", () => {
+    limite += esMovil() ? 6 : 10;
+    mostrarFotografias();
   });
+
+  const pantallaMovil = window.matchMedia("(max-width: 600px)");
+
+  pantallaMovil.addEventListener("change", () => {
+    limite = esMovil() ? 6 : 20;
+    mostrarFotografias();
+  });
+
+  mostrarFotografias();
 
   function cerrarVisor() {
     if (!visor) return;

@@ -93,9 +93,12 @@ const news: Noticia[] = noticias
 
         <div class="news-grid">
 
-          {news.map((item) => (
+          {news.map((item, index) => (
 
-            <article class="news-card">
+            <article
+              class="news-card"
+              hidden={index >= 9}
+            >
 
               {item.image_noticia && (
                 <img
@@ -149,6 +152,16 @@ const news: Noticia[] = noticias
 
       )}
 
+      <div class="news-cargar-mas" hidden>
+        <button
+          type="button"
+          id="cargar-mas-noticias"
+          class="noticia-volver"
+        >
+          Cargar más noticias ↓
+        </button>
+      </div>
+
       <div class="news-back">
         <a href="/" class="noticia-volver">
             ← Volver al inicio
@@ -160,4 +173,60 @@ const news: Noticia[] = noticias
   </section>
 
 </Layout>
+
+<script>
+  const tarjetas = document.querySelectorAll<HTMLElement>(
+    ".news-page .news-card"
+  );
+
+  const botonCargarMas = document.querySelector<HTMLButtonElement>(
+    "#cargar-mas-noticias"
+  );
+
+  const contenedorBoton = document.querySelector<HTMLElement>(
+    ".news-cargar-mas"
+  );
+
+  function obtenerLimiteInicial() {
+    if (window.innerWidth <= 600) {
+      return 4;
+    }
+
+    if (window.innerWidth <= 1050) {
+      return 6;
+    }
+
+    return 9;
+  }
+
+  let noticiasIniciales = obtenerLimiteInicial();
+  let limite = noticiasIniciales;
+
+  function mostrarNoticias() {
+    tarjetas.forEach((tarjeta, index) => {
+      tarjeta.hidden = index >= limite;
+    });
+
+    if (contenedorBoton) {
+      contenedorBoton.hidden = tarjetas.length <= limite;
+    }
+  }
+
+  botonCargarMas?.addEventListener("click", () => {
+    limite += noticiasIniciales;
+    mostrarNoticias();
+  });
+
+  window.addEventListener("resize", () => {
+    const nuevoLimite = obtenerLimiteInicial();
+
+    if (nuevoLimite !== noticiasIniciales) {
+      noticiasIniciales = nuevoLimite;
+      limite = noticiasIniciales;
+      mostrarNoticias();
+    }
+  });
+
+  mostrarNoticias();
+</script>
 

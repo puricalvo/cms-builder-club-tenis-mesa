@@ -64,7 +64,7 @@ const resultados = registros
   .sort((a: any, b: any) => b.date.localeCompare(a.date));
 
  // Número de resultados visibles inicialmente
-const resultadosIniciales = 12;
+const resultadosIniciales = 6;
 
 // Obtener los meses disponibles
 const meses = [...new Set<string>(
@@ -244,7 +244,7 @@ const categorias = [...new Set<string>(
     "#resultados-sin-coincidencias"
   );
 
-  const resultadosIniciales = 12;
+  const resultadosIniciales = 6;
   let limite = resultadosIniciales;
 
   function filtrarResultados() {
@@ -290,7 +290,7 @@ const categorias = [...new Set<string>(
   filtroEquipo?.addEventListener("change", cambiarFiltro);
 
   botonCargarMas?.addEventListener("click", () => {
-    limite += 12;
+    limite += resultadosIniciales;
     filtrarResultados();
   });
 

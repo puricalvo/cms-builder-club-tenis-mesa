@@ -114,7 +114,7 @@ const fotografias = esTodosLosEventos
     ? await getTable(nombreTabla)
     : [];
 
-  const fotosIniciales = 20;
+  const fotosIniciales = 12;
 
 ---
 
@@ -177,7 +177,7 @@ const fotografias = esTodosLosEventos
 
         </div>
 
-        {fotografias.length > fotosIniciales && (
+        {fotografias.length > 4 && (
           <div class="evento-cargar-mas">
             <button id="cargar-mas-eventos" type="button">
               Cargar más fotos ↓
@@ -206,6 +206,33 @@ const fotografias = esTodosLosEventos
   const tarjetas = Array.from(
     document.querySelectorAll<HTMLElement>(".evento-card")
   );
+
+  // Cantidad de fotografías según el tamaño de pantalla
+  function obtenerLimites() {
+    if (window.innerWidth <= 600) {
+      return { iniciales: 4, adicionales: 4 };
+    }
+
+    if (window.innerWidth <= 900) {
+      return { iniciales: 6, adicionales: 4 };
+    }
+
+    if (window.innerWidth <= 1050) {
+      return { iniciales: 8, adicionales: 4 };
+    }
+
+    return { iniciales: 12, adicionales: 8 };
+  }
+
+  const limites = obtenerLimites();
+
+  tarjetas.forEach((tarjeta, indice) => {
+    tarjeta.hidden = indice >= limites.iniciales;
+  });
+
+  if (boton) {
+    boton.hidden = tarjetas.length <= limites.iniciales;
+  }
 
   // Calcular la altura de cada tarjeta Masonry
   function ajustarMasonry() {
@@ -243,10 +270,10 @@ const fotografias = esTodosLosEventos
       (foto) => foto.hidden
     );
 
-    fotosOcultas.slice(0, 10).forEach((foto) => {
+    fotosOcultas.slice(0, limites.adicionales).forEach((foto) => {
       foto.hidden = false;
     });
-
+    
     ajustarMasonry();
 
     if (!tarjetas.some((foto) => foto.hidden)) {

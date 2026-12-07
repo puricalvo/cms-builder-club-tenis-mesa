@@ -15,6 +15,8 @@ type Evento = {
   location: string;
   opponent: string;
   homeAway: string;
+  equipoLocal: string;
+  equipoVisitante: string;
   status: string;
 };
 
@@ -67,6 +69,25 @@ const eventos: Evento[] = registros
 
     const title = decode(registro.title_calendario ?? "");
 
+    const esVisitante =
+      homeAway.trim().toLowerCase() === "visitante";
+
+    const equipos = title
+      .split(/\s+vs\.?\s+/i)
+      .map((equipo: string) => equipo.trim());
+
+    const equipoLocal = equipos[0] && equipos[1]
+      ? equipos[0]
+      : esVisitante
+        ? opponent
+        : clubName;
+
+    const equipoVisitante = equipos[0] && equipos[1]
+      ? equipos[1]
+      : esVisitante
+        ? clubName
+        : opponent;
+
     return {
       title,
       description: decode(registro.description_calendario ?? ""),
@@ -77,6 +98,8 @@ const eventos: Evento[] = registros
       location: decode(registro.location_calendario ?? ""),
       opponent,
       homeAway,
+      equipoLocal,
+      equipoVisitante,
       status: decode(registro.status_calendario ?? "")
     };
   })
@@ -275,20 +298,29 @@ const formatDate = (date: string) => {
                             {evento.type}
                           </span>
 
-                          <h3 class="calendar-event-title">
-                            {evento.type.trim().toLowerCase() === "partido" &&
-                            /\s+vs\s+/i.test(evento.title) ? (
-                              <>
-                                {evento.title.split(/\s+vs\s+/i)[0]}
+                          {evento.type.trim().toLowerCase() === "partido" ? (
+                            <div class="calendar-match-teams">
 
-                                <span class="match-vs">VS</span>
+                              <div class="calendar-match-team">
+                                <strong>{evento.equipoLocal}</strong>
+                                <small>LOCAL</small>
+                              </div>
 
-                                {evento.title.split(/\s+vs\s+/i).slice(1).join(" vs ")}
-                              </>
-                            ) : (
-                              evento.title
-                            )}
-                          </h3>
+                              <div class="calendar-match-vs">
+                                <strong>VS</strong>
+                              </div>
+
+                              <div class="calendar-match-team">
+                                <strong>{evento.equipoVisitante}</strong>
+                                <small>VISITANTE</small>
+                              </div>
+
+                            </div>
+                          ) : (
+                            <h3 class="calendar-event-title">
+                              {evento.title}
+                            </h3>
+                          )}
 
                           {otrosEventos.includes(evento) && evento.category && (
                             <span class="calendar-event-category">
@@ -353,6 +385,8 @@ const formatDate = (date: string) => {
     location: string;
     opponent: string;
     homeAway: string;
+    equipoLocal: string;
+    equipoVisitante: string;
     status: string;
   };
 
@@ -416,28 +450,48 @@ const filterEventsByDate = (selectedDate: string) => {
     category.className = "calendar-event-category";
     category.textContent = evento.category;
 
-    const title = document.createElement("h3");
-    title.className = "calendar-event-title";
-
+    
     const esPartido =
-    evento.type.trim().toLowerCase() === "partido";
+      evento.type.trim().toLowerCase() === "partido";
 
-    const equipos = evento.title.split(/\s+vs\s+/i);
+    const title = document.createElement(
+      esPartido ? "div" : "h3"
+    );
 
-    if (esPartido && equipos.length >= 2) {
-      const equipoLocal = equipos[0];
-      const equipoVisitante = equipos.slice(1).join(" vs ");
+    if (esPartido) {
+      title.className = "calendar-match-teams";
 
-      const vs = document.createElement("span");
-      vs.className = "match-vs";
-      vs.textContent = "VS";
+      const crearEquipo = (nombre: string, condicion: string) => {
+        const equipo = document.createElement("div");
+        equipo.className = "calendar-match-team";
+
+        const nombreEquipo = document.createElement("strong");
+        nombreEquipo.textContent = nombre;
+
+        const etiqueta = document.createElement("small");
+        etiqueta.textContent = condicion;
+
+        equipo.append(nombreEquipo, etiqueta);
+
+        return equipo;
+      };
+
+      const vs = document.createElement("div");
+      vs.className = "calendar-match-vs";
+
+      const textoVs = document.createElement("strong");
+      textoVs.textContent = "VS";
+
+      vs.appendChild(textoVs);
 
       title.append(
-        document.createTextNode(equipoLocal),
+        crearEquipo(evento.equipoLocal, "LOCAL"),
         vs,
-        document.createTextNode(equipoVisitante)
+        crearEquipo(evento.equipoVisitante, "VISITANTE")
       );
+
     } else {
+      title.className = "calendar-event-title";
       title.textContent = evento.title;
     }
 

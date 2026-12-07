@@ -109,6 +109,33 @@
   color: var(--yellow);
 }
 
+/* NOTICIAS OCULTAS */
+
+.news-grid .news-card[hidden] {
+  display: none;
+}
+
+/* BOTÓN CARGAR MÁS NOTICIAS */
+
+.news-cargar-mas {
+  margin-top: 30px;
+  text-align: center;
+}
+
+.news-cargar-mas[hidden] {
+  display: none;
+}
+
+.news-cargar-mas button {
+  border: none;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.news-cargar-mas:not([hidden]) + .news-back {
+  margin-top: 35px;
+}
+
 /* RESPONSIVE */
 
 @media (max-width: 1050px) {
@@ -125,4 +152,25 @@
   .news-grid {
     grid-template-columns: 1fr;
   }
+}
+
+/* Comportamiento del botón en pantallas táctiles */
+
+@media (hover: none) {
+  .news-cargar-mas button:hover {
+    background: var(--color-club-primary, #091d36);
+    color: #ffffff;
+  }
+
+  .news-cargar-mas button:active {
+    background: var(--yellow);
+    color: var(--color-club-primary, #091d36);
+    transition: none;
+  }
+}
+
+/* Eliminar el resaltado táctil del navegador */
+
+.news-cargar-mas button {
+  -webkit-tap-highlight-color: transparent;
 }
