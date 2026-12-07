@@ -106,10 +106,22 @@ const objectivesContent = structuredItems(objectives);
         <span class="eyebrow">Nuestra identidad</span>
         <h2 class="section-title">QUIÉNES SOMOS</h2>
 
-        <div class="club-paragraphs">
-          {paragraphs(description).map((paragraph) => (
-            <p>{paragraph}</p>
+        <div class="club-paragraphs club-expandable">
+          {paragraphs(description).map((paragraph, index) => (
+            <p class:list={[{ "club-extra-text": index > 0 }]}>
+              {paragraph}
+            </p>
           ))}
+
+          {paragraphs(description).length > 1 && (
+            <button
+              type="button"
+              class="club-read-more"
+              aria-expanded="false"
+            >
+              Leer más ↓
+            </button>
+          )}
         </div>
       </div>
 
@@ -152,15 +164,30 @@ const objectivesContent = structuredItems(objectives);
           </div>
         )}
 
-        <div class="club-paragraphs">
-          {paragraphs(history).map((paragraph) =>
+        <div class="club-paragraphs club-expandable">
+          {paragraphs(history).map((paragraph, index) =>
             paragraph.startsWith("## ") ? (
-              <h3 class="club-history-subtitle">
+              <h3 class:list={[
+                "club-history-subtitle",
+                { "club-extra-text": index > 0 }
+              ]}>
                 {paragraph.slice(3).trim()}
               </h3>
             ) : (
-              <p>{paragraph}</p>
+              <p class:list={[{ "club-extra-text": index > 0 }]}>
+                {paragraph}
+              </p>
             )
+          )}
+
+          {paragraphs(history).length > 1 && (
+            <button
+              type="button"
+              class="club-read-more"
+              aria-expanded="false"
+            >
+              Leer más ↓
+            </button>
           )}
         </div>
 
@@ -238,5 +265,25 @@ const objectivesContent = structuredItems(objectives);
 </section>
 
 </Layout>
+
+<script>
+  document.querySelectorAll(".club-expandable").forEach((section) => {
+    const button = section.querySelector(".club-read-more");
+
+    if (!button) return;
+
+    section.classList.add("club-expandable-ready");
+
+    button.addEventListener("click", () => {
+      const expanded = section.classList.toggle("club-expanded");
+
+      button.textContent = expanded
+        ? "Leer menos ↑"
+        : "Leer más ↓";
+
+      button.setAttribute("aria-expanded", String(expanded));
+    });
+  });
+</script>
 
 

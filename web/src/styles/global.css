@@ -362,7 +362,7 @@ img {
 .hero h1 {
   max-width: 750px;
   font-family: var(--font-heading);
-  font-size: clamp(55px, 8vw, 100px);
+  font-size: clamp(48px, 7vw, 80px);
   line-height: .94;
   font-weight: 900;
   letter-spacing: -1px;
@@ -658,7 +658,7 @@ img {
 .club-banner h2 {
   margin-top: 12px;
   font-family: var(--font-heading);
-  font-size: clamp(38px, 5vw, 58px);
+  font-size: clamp(32px, 5vw, 52px);
   line-height: 1.05;
   text-transform: uppercase;
 }
@@ -854,7 +854,7 @@ body > main {
   }
 
   .hero h1 {
-    font-size: clamp(54px, 13vw, 76px);
+    font-size: clamp(44px, 11vw, 60px);
   }
 
   .hero-description {
@@ -924,7 +924,7 @@ body > main {
   }
 
   .hero h1 {
-    font-size: 51px;
+    font-size: 44px;
   }
 
   .hero-actions {

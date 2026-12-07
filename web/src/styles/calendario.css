@@ -7,7 +7,7 @@
 /* CABECERA */
 
 .calendar-section {
-  padding: 45px 0 80px;
+  padding: 50px 0 80px;
 }
 
 .calendar-header {
@@ -16,18 +16,16 @@
 }
 
 .calendar-title {
-  font-family: "Barlow Condensed", sans-serif;
-  font-size: clamp(2.8rem, 6vw, 4.5rem);
-  font-weight: 800;
-  line-height: 1.1;
-  color: var(--navy, #102B50);
-  margin: 15px 0;
+  font-family: var(--font-heading);
+  font-size: clamp(36px, 5vw, 52px);
+  font-weight: 900;
+  color: var(--color-club-primary, #091d36);
+  margin: 0 0 15px;
+  text-transform: uppercase;
 }
 
 .calendar-subtitle {
-  font-size: 1.1rem;
-  color: #64748b;
-  max-width: 650px;
+  max-width: 750px;
   margin: 0 auto;
   line-height: 1.7;
 }
@@ -41,10 +39,9 @@
   align-items: start;
 }
 
-/* Calendario mensual centrado */
 .calendar-layout > .calendar-card {
   width: 100%;
-  max-width: 600px;
+  max-width: 480px;
   margin: 0 auto;
   box-sizing: border-box;
 }
@@ -55,7 +52,7 @@
   background: #ffffff;
   border: 1px solid #e2e8f0;
   border-radius: 16px;
-  padding: 28px;
+  padding: 20px;
   box-shadow: 0 8px 30px rgba(16, 43, 80, 0.06);
   min-width: 0;
 }
@@ -202,7 +199,7 @@ button.calendar-day:focus-visible,
 
 #calendar-events {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
 }
 
@@ -211,7 +208,7 @@ button.calendar-day:focus-visible,
   font-size: 1.8rem;
   font-weight: 800;
   color: #102B50;
-  margin-bottom: 25px;
+  margin-bottom: 5px;
 }
 
 .calendar-event {
@@ -395,7 +392,7 @@ button.calendar-day:focus-visible,
   }
 
   #calendar-events {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: 1fr;
   }
 }
 
@@ -408,9 +405,12 @@ button.calendar-day:focus-visible,
     margin-bottom: 30px;
   }
 
-  .calendar-card,
-  .calendar-events-card {
+  .calendar-card {
     padding: 16px;
+  }
+
+  .calendar-events-card {
+    padding: 0;
   }
 
   .calendar-month-title {
@@ -441,7 +441,22 @@ button.calendar-day:focus-visible,
     font-size: 1.3rem;
     padding: 12px 15px;
   }
+
+  .calendar-event {
+    padding: 14px 10px;
+  }
+
+  .calendar-event-title {
+    font-size: 1rem;
+    text-wrap: wrap;
+    line-height: 1.4;
+  }
+
+  .calendar-event-title .match-vs {
+    margin: 0 4px;
+  }
 }
+
 
 @media (prefers-reduced-motion: reduce) {
   .calendar-nav-btn,

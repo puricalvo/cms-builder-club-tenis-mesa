@@ -18,6 +18,41 @@ type Evento = {
   status: string;
 };
 
+// Recuperar la configuración del club
+const configuraciones = await getTable("configuraciones");
+const configuracion = configuraciones[0] ?? {};
+
+const clubName = decode(
+  configuracion.name_configuracion || "Club de Tenis de Mesa"
+);
+
+// Recuperar el contenido de la página
+const contenidos = await getTable("calendario_contenidos");
+const contenido = contenidos[0] ?? {};
+
+const eyebrow = decode(
+  contenido.eyebrow_calendario_contenido || clubName
+);
+
+const pageTitle = decode(
+  contenido.title_calendario_contenido || "Calendario de actividades"
+);
+
+const pageDescription = decode(
+  contenido.description_calendario_contenido ||
+  "Consulta los próximos partidos, torneos y actividades de nuestro club."
+);
+
+const seoTitle = decode(
+  contenido.seo_title_calendario_contenido ||
+  `Calendario | ${clubName}`
+);
+
+const seoDescription = decode(
+  contenido.seo_description_calendario_contenido ||
+  `Consulta los próximos partidos, torneos y actividades de ${clubName}.`
+);
+
 // Recuperar los eventos del CMS Builder
 const registros = await getTable("calendarios");
 
@@ -28,17 +63,9 @@ const eventos: Evento[] = registros
     const opponent = decode(registro.opponent_calendario ?? "");
     const homeAway = decode(registro.home_away_calendario ?? "");
 
-    const esPartido = type.trim().toLowerCase() === "partido";
-    const esVisitante = homeAway.trim().toLowerCase() === "visitante";
+    
 
-    const titleOriginal = decode(registro.title_calendario ?? "");
-
-    const title =
-      esPartido && opponent
-        ? esVisitante
-          ? `${opponent} vs CTM San Juan`
-          : `CTM San Juan vs ${opponent}`
-        : titleOriginal;
+    const title = decode(registro.title_calendario ?? "");
 
     return {
       title,
@@ -138,22 +165,21 @@ const formatDate = (date: string) => {
 ---
 
 <Layout
-  title="Calendario | CTM San Juan"
-  description="Consulta los próximos partidos, torneos y actividades del Club de Tenis de Mesa San Juan de Aznalfarache."
+  title={seoTitle}
+  description={seoDescription}
 >
   <section class="section calendar-section">
     <div class="container">
 
       <header class="calendar-header">
-        <span class="eyebrow">CTM SAN JUAN</span>
+        <span class="eyebrow">{eyebrow}</span>
 
         <h1 class="calendar-title">
-          CALENDARIO DE ACTIVIDADES
+          {pageTitle}
         </h1>
 
         <p class="calendar-subtitle">
-          Consulta los próximos partidos, torneos y actividades
-          de nuestro club.
+          {pageDescription}
         </p>
       </header>
 
@@ -250,17 +276,14 @@ const formatDate = (date: string) => {
                           </span>
 
                           <h3 class="calendar-event-title">
-                            {evento.type.trim().toLowerCase() === "partido" && evento.opponent ? (
+                            {evento.type.trim().toLowerCase() === "partido" &&
+                            /\s+vs\s+/i.test(evento.title) ? (
                               <>
-                                {evento.homeAway.trim().toLowerCase() === "visitante"
-                                  ? evento.opponent
-                                  : "CTM San Juan"}
+                                {evento.title.split(/\s+vs\s+/i)[0]}
 
                                 <span class="match-vs">VS</span>
 
-                                {evento.homeAway.trim().toLowerCase() === "visitante"
-                                  ? "CTM San Juan"
-                                  : evento.opponent}
+                                {evento.title.split(/\s+vs\s+/i).slice(1).join(" vs ")}
                               </>
                             ) : (
                               evento.title
@@ -397,19 +420,13 @@ const filterEventsByDate = (selectedDate: string) => {
     title.className = "calendar-event-title";
 
     const esPartido =
-      evento.type.trim().toLowerCase() === "partido";
+    evento.type.trim().toLowerCase() === "partido";
 
-    const esVisitante =
-      evento.homeAway?.trim().toLowerCase() === "visitante";
+    const equipos = evento.title.split(/\s+vs\s+/i);
 
-    if (esPartido && evento.opponent) {
-      const equipoLocal = esVisitante
-        ? evento.opponent
-        : "CTM San Juan";
-
-      const equipoVisitante = esVisitante
-        ? "CTM San Juan"
-        : evento.opponent;
+    if (esPartido && equipos.length >= 2) {
+      const equipoLocal = equipos[0];
+      const equipoVisitante = equipos.slice(1).join(" vs ");
 
       const vs = document.createElement("span");
       vs.className = "match-vs";

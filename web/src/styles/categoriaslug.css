@@ -2,17 +2,18 @@
    GALERÍA - PÁGINAS DE EVENTOS
 ========================================= */
 
-.galeria-evento {
-  padding: 50px 0;
+.section.galeria-evento {
+  padding-top: 35px;
+  padding-bottom: 50px;
 }
 
 .galeria-evento h1 {
   font-family: "Barlow Condensed", sans-serif;
   font-size: clamp(30px, 4vw, 48px);
   font-weight: 800;
-  line-height: 1.05;
-  color: var(--navy, #102B50);
-  margin: 15px 0;
+  line-height: 1.1;
+  color: var(--color-club-primary, #091d36);
+  margin: 12px 0 0;
   text-transform: none;
   text-align: left;
 }
@@ -102,10 +103,6 @@
   max-width: 400px;
 }
 
-/* Reducir el espacio superior */
-.section:has(.evento-fecha) {
-  padding-top: 25px;
-}
 
 /* Cabecera de los eventos */
 .evento-cabecera {
@@ -166,7 +163,7 @@
   max-width: 950px;
   margin: 0 auto 20px;
   color: var(--color-club-primary, #091d36);
-  font-size: 0.9rem;
+  font-size: 14px;
   font-weight: 600;
   text-decoration: none;
   transition: color 0.3s ease;
@@ -183,12 +180,16 @@
   }
 }
 
+@media (max-width: 768px) {
+  .section.galeria-evento {
+    padding-top: 25px;
+    padding-bottom: 35px;
+  }
+}
+
 /* Móvil */
 @media (max-width: 600px) {
-  .galeria-evento {
-    padding: 25px 0;
-  }
-
+  
   .eventos-grid {
     grid-template-columns: 1fr;
   }

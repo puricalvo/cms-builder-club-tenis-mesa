@@ -2,7 +2,7 @@
 
 .results-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
   margin-top: 30px;
 }
@@ -68,7 +68,9 @@
 .result-team strong {
   color: #08264d;
   font-size: 1rem;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
 }
 
 .result-team small {
@@ -97,7 +99,7 @@
 /* ESPACIADO DE LA SECCIÓN RESULTADOS */
 
 .section.results-section {
-  padding-top: 40px;
+  padding-top: 50px;
   padding-bottom: 45px;
 }
 
@@ -108,9 +110,22 @@
   margin-bottom: 30px;
 }
 
+.results-header h1 {
+  font-family: var(--font-heading);
+  font-size: clamp(36px, 5vw, 52px);
+  font-weight: 900;
+  color: var(--color-club-primary, #091d36);
+  margin: 15px 0;
+  text-transform: uppercase;
+}
+
 .results-header .section-description {
   max-width: 750px;
-  margin: 15px auto 0;
+  margin: 0 auto;
+  padding-top: 14px;
+  font-size: 1rem;
+  color: var(--color-club-primary, #091d36);
+  line-height: 1.7;
 }
 
 /* Mensaje cuando no hay resultados */
@@ -243,10 +258,6 @@
 /* RESPONSIVE */
 
 @media (max-width: 1200px) {
-  .results-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .section.results-section {
     padding-top: 25px;
     padding-bottom: 35px;
@@ -257,27 +268,27 @@
   }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 900px) {
   .results-grid {
     grid-template-columns: 1fr;
   }
+}
 
+@media (max-width: 600px) {
   .results-filters {
-  flex-direction: column;
-  align-items: center;
-  gap: 15px;
-}
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+  }
 
-.results-filter {
-  width: 100%;
+  .results-filter {
+    width: 100%;
+  }
 }
-
-}
-
 
 @media (max-width: 480px) {
   .result-card {
-    padding: 18px;
+    padding: 14px;
   }
 
   .result-teams {
@@ -290,6 +301,6 @@
   }
 
   .result-team strong {
-    font-size: 0.85rem;
+    font-size: 0.9rem;
   }
 }

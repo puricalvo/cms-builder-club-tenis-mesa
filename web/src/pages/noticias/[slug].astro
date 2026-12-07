@@ -37,6 +37,14 @@ export async function getStaticPaths() {
 
  const { noticia } = Astro.props as { noticia: Noticia };
 
+ // Recuperar la configuración del club
+const configuraciones = await getTable("configuraciones");
+const configuracion = configuraciones[0] ?? {};
+
+const clubName = decode(
+  configuracion.name_configuracion || "Club de Tenis de Mesa"
+);
+
 // Preparar los campos de la noticia
 const title = decode(noticia.title_noticia ?? "");
 const subtitle = decode(noticia.subtitle_noticia ?? "");
@@ -49,7 +57,7 @@ const paragraphs = description
 ---
 
 <Layout
-  title={`${title || "Noticia"} | CTM San Juan`}
+  title={`${title || "Noticia"} | ${clubName}`}
   description={subtitle}
 >
 

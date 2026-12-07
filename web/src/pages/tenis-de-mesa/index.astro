@@ -1,9 +1,66 @@
-
 ---
 import Layout from "../../layouts/Layout.astro";
 import { getTable } from "../../services/pages";
 import { decode } from "../../services/utils";
 import "../../styles/tenis-mesa.css";
+
+// Recuperar la configuración general del club
+const configuraciones = await getTable("configuraciones");
+const configuracion = configuraciones[0] ?? {};
+
+const clubName = decode(
+  configuracion.name_configuracion || "Club de Tenis de Mesa"
+);
+
+// Recuperar los contenidos generales de la página
+const contenidos = await getTable("tenis_mesa_contenidos");
+const contenido = contenidos[0] ?? {};
+
+// Cabecera de la página
+const eyebrow = decode(
+  contenido.eyebrow_tenis_mesa_contenido || "Nuestra pasión"
+);
+
+const pageTitle = decode(
+  contenido.title_tenis_mesa_contenido || "Descubre el tenis de mesa"
+);
+
+const pageDescription = decode(
+  contenido.description_tenis_mesa_contenido ||
+  "Mucho más que un deporte. Descubre su historia, sus beneficios, sus valores y todo lo que hace del tenis de mesa una actividad apasionante."
+);
+
+// Bloque de invitación
+const invitationTitle = decode(
+  contenido.invitation_title_tenis_mesa_contenido ||
+  "¿Te animas a practicar tenis de mesa?"
+);
+
+const invitationDescription = decode(
+  contenido.invitation_description_tenis_mesa_contenido ||
+  "Descubre nuestro club y comparte con nosotros la pasión por este deporte."
+);
+
+const invitationButtonText = decode(
+  contenido.invitation_button_text_tenis_mesa_contenido ||
+  "Ven a conocernos"
+);
+
+const invitationButtonUrl = decode(
+  contenido.invitation_button_url_tenis_mesa_contenido ||
+  "/contacto"
+);
+
+// Configuración SEO
+const seoTitle = decode(
+  contenido.seo_title_tenis_mesa_contenido ||
+  `Tenis de mesa | ${clubName}`
+);
+
+const seoDescription = decode(
+  contenido.seo_description_tenis_mesa_contenido ||
+  "Descubre la historia, los beneficios, las reglas y las curiosidades del tenis de mesa."
+);
 
 type Articulo = {
   id_tenis_mesa_articulo: number;
@@ -47,8 +104,8 @@ function obtenerResumen(contenido: string) {
 ---
 
 <Layout
-  title="Tenis de mesa | CTM San Juan"
-  description="Descubre la historia, los beneficios, las reglas y las curiosidades del tenis de mesa."
+  title={seoTitle}
+  description={seoDescription}
 >
 
   <section class="section tenis-mesa-page">
@@ -58,17 +115,15 @@ function obtenerResumen(contenido: string) {
       <div class="tenis-mesa-header">
 
         <span class="eyebrow">
-          Nuestra pasión
+          {eyebrow}
         </span>
 
         <h1 class="section-title">
-          Descubre el tenis de mesa
+          {pageTitle}
         </h1>
 
         <p class="section-description">
-          Mucho más que un deporte. Descubre su historia,
-          sus beneficios, sus valores y todo lo que hace
-          del tenis de mesa una actividad apasionante.
+          {pageDescription}
         </p>
 
       </div>
@@ -88,39 +143,36 @@ function obtenerResumen(contenido: string) {
 
               {item.imagen_tenis_mesa_articulo && (
 
-                <a
-                  href={`/tenis-de-mesa/${decode(item.slug_tenis_mesa_articulo)}`}
+                <button
+                  type="button"
                   class="tenis-mesa-imagen-enlace"
+                  aria-label={`Ampliar fotografía: ${decode(item.titulo_tenis_mesa_articulo)}`}
+                  data-imagen={decode(item.imagen_tenis_mesa_articulo)}
+                  data-titulo={decode(item.titulo_tenis_mesa_articulo)}
                 >
 
                   <img
                     src={decode(item.imagen_tenis_mesa_articulo)}
                     alt={decode(item.titulo_tenis_mesa_articulo)}
                     class:list={[
-                        "tenis-mesa-imagen",
-                        {
-                            "tenis-mesa-imagen-completa":
-                            decode(item.slug_tenis_mesa_articulo) ===
-                            "el-material-y-los-estilos-de-juego"
-                        }
+                      "tenis-mesa-imagen",
+                      {
+                        "tenis-mesa-imagen-completa":
+                          decode(item.slug_tenis_mesa_articulo) ===
+                          "el-material-y-los-estilos-de-juego"
+                      }
                     ]}
                     loading="lazy"
                   />
 
-                </a>
+                </button>
 
               )}
 
               <div class="tenis-mesa-contenido">
 
                 <h2 class="tenis-mesa-titulo">
-
-                  <a
-                    href={`/tenis-de-mesa/${decode(item.slug_tenis_mesa_articulo)}`}
-                  >
-                    {decode(item.titulo_tenis_mesa_articulo)}
-                  </a>
-
+                  {decode(item.titulo_tenis_mesa_articulo)}
                 </h2>
 
                 <div class="tenis-mesa-resumen">
@@ -156,15 +208,14 @@ function obtenerResumen(contenido: string) {
 
       <div class="tenis-mesa-invitacion">
 
-        <h2>¿Te animas a practicar tenis de mesa?</h2>
+        <h2>{invitationTitle}</h2>
 
         <p>
-          Descubre nuestro club y comparte con nosotros
-          la pasión por este deporte.
+          {invitationDescription}
         </p>
 
-        <a href="/contacto" class="btn btn-primary">
-          Ven a conocernos →
+        <a href={invitationButtonUrl} class="btn btn-primary">
+          {invitationButtonText} →
         </a>
 
       </div>
@@ -181,4 +232,91 @@ function obtenerResumen(contenido: string) {
 
   </section>
 
+  <!-- Visor de fotografías ampliadas -->
+    <div
+      id="tenis-mesa-visor"
+      class="tenis-mesa-visor"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Fotografía ampliada"
+      hidden
+    >
+      <button
+        type="button"
+        class="tenis-mesa-visor-cerrar"
+        aria-label="Cerrar fotografía"
+      >
+        &times;
+      </button>
+
+      <img
+        id="tenis-mesa-visor-imagen"
+        src=""
+        alt=""
+      />
+    </div>
+
 </Layout>
+
+<script>
+  const visor = document.querySelector<HTMLElement>(
+    "#tenis-mesa-visor"
+  );
+
+  const imagenVisor = document.querySelector<HTMLImageElement>(
+    "#tenis-mesa-visor-imagen"
+  );
+
+  const botonCerrar = document.querySelector<HTMLButtonElement>(
+    ".tenis-mesa-visor-cerrar"
+  );
+
+  const botonesImagen = document.querySelectorAll<HTMLButtonElement>(
+    ".tenis-mesa-imagen-enlace"
+  );
+
+  let botonActivo: HTMLButtonElement | null = null;
+
+  // Cerrar el visor
+  function cerrarVisor() {
+    if (!visor) return;
+
+    visor.hidden = true;
+    document.body.style.overflow = "";
+    botonActivo?.focus();
+  }
+
+  // Abrir la fotografía ampliada
+  botonesImagen.forEach((boton) => {
+    boton.addEventListener("click", () => {
+      if (!visor || !imagenVisor) return;
+
+      botonActivo = boton;
+
+      imagenVisor.src = boton.dataset.imagen || "";
+      imagenVisor.alt = boton.dataset.titulo || "";
+
+      visor.hidden = false;
+      document.body.style.overflow = "hidden";
+
+      botonCerrar?.focus();
+    });
+  });
+
+  // Cerrar mediante el botón X
+  botonCerrar?.addEventListener("click", cerrarVisor);
+
+  // Cerrar al pulsar fuera de la fotografía
+  visor?.addEventListener("click", (evento) => {
+    if (evento.target === visor) {
+      cerrarVisor();
+    }
+  });
+
+  // Cerrar mediante la tecla Escape
+  document.addEventListener("keydown", (evento) => {
+    if (evento.key === "Escape" && visor && !visor.hidden) {
+      cerrarVisor();
+    }
+  });
+</script>

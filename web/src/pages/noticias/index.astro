@@ -18,6 +18,40 @@ type Noticia = {
   date_created_noticia: string;
 };
 
+// Recuperar la configuración del club
+const configuraciones = await getTable("configuraciones");
+const configuracion = configuraciones[0] ?? {};
+
+const clubName = decode(
+  configuracion.name_configuracion || "Club de Tenis de Mesa"
+);
+
+// Recuperar el contenido de la página de noticias
+const contenidos = await getTable("noticias_contenidos");
+const contenido = contenidos[0] ?? {};
+
+const eyebrow = decode(
+  contenido.eyebrow_noticias_contenido || "Actualidad del club"
+);
+
+const title = decode(
+  contenido.title_noticias_contenido || `Noticias del ${clubName}`
+);
+
+const description = decode(
+  contenido.description_noticias_contenido ||
+  "Descubre las últimas noticias, novedades y actividades de nuestro club."
+);
+
+const seoTitle = decode(
+  contenido.seo_title_noticias_contenido || `Noticias | ${clubName}`
+);
+
+const seoDescription = decode(
+  contenido.seo_description_noticias_contenido ||
+  `Últimas noticias y actualidad de ${clubName}.`
+);
+
 // Recuperar todas las noticias del CMS
 const noticias = await getTable("noticias");
 
@@ -33,8 +67,8 @@ const news: Noticia[] = noticias
 ---
 
 <Layout
-  title="Noticias | CTM San Juan"
-  description="Últimas noticias y actualidad del Club de Tenis de Mesa San Juan."
+  title={seoTitle}
+  description={seoDescription}
 >
 
   <section class="section news-page">
@@ -43,15 +77,14 @@ const news: Noticia[] = noticias
 
       <div class="news-page-header">
 
-        <span class="eyebrow">Actualidad del club</span>
+        <span class="eyebrow">{eyebrow}</span>
 
         <h1 class="section-title">
-          Noticias del CTM San Juan
+          {title}
         </h1>
 
         <p class="section-description">
-          Descubre las últimas noticias, novedades y actividades
-          de nuestro club.
+          {description}
         </p>
 
       </div>

@@ -1,6 +1,7 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 import { getPages, getTable } from "../../services/pages";
+import { decode } from "../../services/utils";
 import "../../styles/categoriaslug.css";
 
 // Generar las rutas de las páginas hijas de Galería
@@ -36,6 +37,14 @@ const { pagina } = Astro.props as {
     parent_id_page: number;
   };
 };
+
+// Recuperar la configuración general del club
+const configuraciones = await getTable("configuraciones");
+const configuracion = configuraciones[0] ?? {};
+
+const clubName = decode(
+  configuracion.name_configuracion || "Club de Tenis de Mesa"
+);
 
 const modulos = await getTable("modules");
 
@@ -109,7 +118,10 @@ const fotografias = esTodosLosEventos
 
 ---
 
-<Layout title={`${pagina.title_page} | CTM San Juan`}>
+<Layout
+  title={`${pagina.title_page} | ${clubName}`}
+  description={`Descubre las fotografías de ${pagina.title_page} en la galería de ${clubName}.`}
+>
 
   <section class="section galeria-evento">
     <div class="container">

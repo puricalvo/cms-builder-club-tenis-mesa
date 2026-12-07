@@ -5,6 +5,41 @@ import { decode } from "../../services/utils";
 
 import "../../styles/resultados.css";
 
+// Recuperar la configuración del club
+const configuraciones = await getTable("configuraciones");
+const configuracion = configuraciones[0] ?? {};
+
+const clubName = decode(
+  configuracion.name_configuracion || "Club de Tenis de Mesa"
+);
+
+// Recuperar el contenido de la página
+const contenidos = await getTable("resultados_contenidos");
+const contenido = contenidos[0] ?? {};
+
+const eyebrow = decode(
+  contenido.eyebrow_resultados_contenido || "Competición"
+);
+
+const pageTitle = decode(
+  contenido.title_resultados_contenido || "Resultados"
+);
+
+const pageDescription = decode(
+  contenido.description_resultados_contenido ||
+  "Consulta los resultados de nuestros equipos."
+);
+
+const seoTitle = decode(
+  contenido.seo_title_resultados_contenido ||
+  `Resultados | ${clubName}`
+);
+
+const seoDescription = decode(
+  contenido.seo_description_resultados_contenido ||
+  `Consulta los últimos resultados y marcadores de los equipos de ${clubName}.`
+);
+
 // Recuperar los partidos desde el CMS Builder
 const registros = await getTable("calendarios");
 
@@ -42,14 +77,14 @@ const categorias = [...new Set<string>(
 )].filter(Boolean).sort();
 ---
 
-<Layout title="Resultados | CTM San Juan">
+<Layout title={seoTitle} description={seoDescription}>
   <section class="section results-section">
     <div class="container">
       <header class="results-header">
-        <span class="eyebrow">Competición</span>
-        <h1 class="section-title">Resultados</h1>
+        <span class="eyebrow">{eyebrow}</span>
+        <h1 class="section-title">{pageTitle}</h1>
         <p class="section-description">
-          Consulta los resultados de nuestros equipos.
+          {pageDescription}
         </p>
       </header>
 
@@ -96,15 +131,23 @@ const categorias = [...new Set<string>(
             ) : (
                 resultados.map((partido: any, index: number) => {
                 const esVisitante =
-                    partido.homeAway.trim().toLowerCase() === "visitante";
+              partido.homeAway.trim().toLowerCase() === "visitante";
 
-                const equipoLocal = esVisitante
-                    ? partido.opponent
-                    : "CTM SAN JUAN";
+              const equipos = partido.title
+                  .split(/\s+vs\.?\s+/i)
+                  .map((equipo: string) => equipo.trim());
 
-                const equipoVisitante = esVisitante
-                    ? "CTM SAN JUAN"
-                    : partido.opponent;
+              const equipoLocal = equipos[0] && equipos[1]
+                  ? equipos[0]
+                  : esVisitante
+                      ? partido.opponent
+                      : clubName;
+
+              const equipoVisitante = equipos[0] && equipos[1]
+                  ? equipos[1]
+                  : esVisitante
+                      ? clubName
+                      : partido.opponent;
 
                 return (
                     <article

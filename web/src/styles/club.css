@@ -28,7 +28,7 @@
 .club-hero h1 {
   max-width: 850px;
   font-family: var(--font-heading);
-  font-size: clamp(52px, 8vw, 96px);
+  font-size: clamp(36px, 5vw, 64px);
   font-weight: 900;
   line-height: 1;
   text-transform: uppercase;
@@ -199,7 +199,7 @@
 .club-closing h2 {
   margin-top: 15px;
   font-family: var(--font-heading);
-  font-size: clamp(40px, 6vw, 65px);
+  font-size: clamp(32px, 5vw, 52px);
   font-weight: 900;
   line-height: 1.1;
 }
@@ -278,4 +278,38 @@
     justify-self: center;
     box-sizing: border-box;
   }
+}
+
+/* =========================================
+   LEER MÁS - EXCLUSIVO PARA MÓVILES
+========================================= */
+
+.club-read-more {
+  display: none;
+}
+
+@media (max-width: 600px) {
+
+  .club-expandable-ready:not(.club-expanded) .club-extra-text {
+    display: none;
+  }
+
+  .club-expandable-ready .club-read-more {
+    display: inline-flex;
+    align-self: flex-start;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--color-club-primary, #091d36);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: color .3s ease;
+  }
+
+  .club-expandable-ready .club-read-more[aria-expanded="true"] {
+    color: var(--yellow-dark);
+  }
+
 }

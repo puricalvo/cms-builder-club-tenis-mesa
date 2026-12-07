@@ -1,8 +1,47 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 import { getPages, getTable } from "../../services/pages";
+import { decode } from "../../services/utils";
 
 import "../../styles/galeria.css";
+
+
+// Recuperar la configuración del club
+const configuraciones = await getTable("configuraciones");
+const configuracion = configuraciones[0] ?? {};
+
+const clubName = decode(
+  configuracion.name_configuracion || "Club de Tenis de Mesa"
+);
+
+// Recuperar el contenido de la página de galería
+const contenidos = await getTable("galeria_contenidos");
+const contenido = contenidos[0] ?? {};
+
+const eyebrow = decode(
+  contenido.eyebrow_galeria_contenido ||
+  "Nuestros mejores momentos"
+);
+
+const title = decode(
+  contenido.title_galeria_contenido ||
+  `Galería del ${clubName}`
+);
+
+const description = decode(
+  contenido.description_galeria_contenido ||
+  `Descubre los mejores momentos de ${clubName}. Pulsa sobre una fotografía para conocer el evento y toda su información.`
+);
+
+const seoTitle = decode(
+  contenido.seo_title_galeria_contenido ||
+  `Galería | ${clubName}`
+);
+
+const seoDescription = decode(
+  contenido.seo_description_galeria_contenido ||
+  `Descubre las fotografías de los partidos, torneos, competiciones y actividades de ${clubName}.`
+);
 
 const paginas = await getPages();
 
@@ -58,18 +97,18 @@ const fotografias = (
 const fotosIniciales = 20;
 ---
 
-<Layout title="Galería | CTM San Juan">
+<Layout
+  title={seoTitle}
+  description={seoDescription}
+>
   <section class="galeria-principal">
 
       <div class="container galeria-cabecera">
-        <span class="eyebrow">Nuestros mejores momentos</span>
+        <span class="eyebrow">{eyebrow}</span>
 
-        <h1>Galería del CTM San Juan</h1>
+        <h1>{title}</h1>
 
-        <p>
-          Descubre los mejores momentos del CTM San Juan.
-          Pulsa sobre una fotografía para conocer el evento y toda su información.
-        </p>
+        <p>{description}</p>
       </div>
 
         <div class="galeria-grid">

@@ -7,7 +7,7 @@
 /* CONTENEDOR DE LA PÁGINA */
 
 .news-page {
-  padding-top: 45px;
+  padding-top: 50px;
   padding-bottom: 90px;
 }
 
@@ -20,7 +20,21 @@
 }
 
 .news-page-header .section-title {
+  font-family: var(--font-heading);
+  font-size: clamp(36px, 5vw, 52px);
+  font-weight: 900;
+  text-transform: uppercase;
+  color: var(--color-club-primary, #091d36);
   margin: 15px 0;
+}
+
+.news-page-header .section-description {
+  max-width: 750px;
+  margin: 0 auto;
+  padding-top: 14px;
+  font-size: 1rem;
+  color: var(--color-club-primary, #091d36);
+  line-height: 1.7;
 }
 
 /* CUADRÍCULA DE NOTICIAS */
@@ -89,6 +103,10 @@
   margin-top: auto;
   padding-top: 15px;
   align-self: flex-start;
+}
+
+.news-grid .news-more:hover {
+  color: var(--yellow);
 }
 
 /* RESPONSIVE */

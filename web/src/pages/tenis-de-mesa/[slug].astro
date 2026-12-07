@@ -37,6 +37,14 @@ export async function getStaticPaths() {
 
 const { articulo } = Astro.props;
 
+// Recuperar la configuración general del club
+const configuraciones = await getTable("configuraciones");
+const configuracion = configuraciones[0] ?? {};
+
+const clubName = decode(
+  configuracion.name_configuracion || "Club de Tenis de Mesa"
+);
+
 const titulo = decode(articulo.titulo_tenis_mesa_articulo);
 const contenido = decode(articulo.contenido_tenis_mesa_articulo || "");
 const imagen = decode(articulo.imagen_tenis_mesa_articulo || "");
@@ -50,7 +58,7 @@ const parrafos = contenido
   .filter((parrafo: string) => parrafo.length > 0);
 ---
 
-<Layout title={`${titulo} | CTM San Juan`}>
+<Layout title={`${titulo} | ${clubName}`}>
 
   <section class="section tenis-detalle-page">
 

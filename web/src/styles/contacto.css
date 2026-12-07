@@ -3,24 +3,26 @@
 ========================================= */
 
 .contacto-section {
-  padding: 40px 0 60px;
+  padding: 45px 0 60px;
 }
 
 /* Subtítulo superior */
 .contacto-section .eyebrow {
   display: flex;
   justify-content: center;
+  position: relative;
+  top: 13px;
 }
 
 /* Título principal */
 .contacto-section h1 {
-  font-family: "Barlow Condensed", sans-serif;
-  font-size: 3rem;
-  font-weight: 800;
+  font-family: var(--font-heading);
+  font-size: clamp(36px, 5vw, 52px);
+  font-weight: 900;
   text-transform: uppercase;
   text-align: center;
   color: var(--color-club-primary, #091d36);
-  margin-bottom: 20px;
+  margin: 15px 0;
 }
 
 /* Descripción principal */
@@ -186,13 +188,8 @@
   }
 }
 
-/* Adaptación a móviles */
 @media (max-width: 600px) {
   .contacto-section {
     padding: 30px 0;
-  }
-
-  .contacto-section h1 {
-    font-size: 2rem;
   }
 }
