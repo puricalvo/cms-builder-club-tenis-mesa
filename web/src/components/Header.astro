@@ -73,9 +73,27 @@ const currentPath = Astro.url.pathname.replace(/\/$/, "") || "/";
       <a href="/contacto" class="header-cta">
         Contacto <span>↗</span>
       </a>
-    </nav>
+        </nav>
 
   </div>
+
+  <!-- Onda decorativa inferior del header -->
+  <svg
+    class="header-wave"
+    viewBox="0 0 1440 80"
+    preserveAspectRatio="none"
+    aria-hidden="true"
+  >
+    <path
+      class="header-wave-fill"
+      d="M0 0 H1440 V16 C1080 16 1080 71 720 71 S360 16 0 56 Z"
+    />
+    <path
+      class="header-wave-border"
+      d="M1440 10 C1080 10 1080 65 720 65 S360 10 0 50 L0 62 C360 22 360 77 720 77 S1080 22 1440 22 Z"
+    />
+  </svg>
+
 </header>
 
 <script>

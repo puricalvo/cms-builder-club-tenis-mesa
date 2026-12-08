@@ -7,38 +7,46 @@
 /* CABECERA */
 
 .club-hero {
-  position: relative;
-  padding: 65px 0 70px;
-  background:
-    radial-gradient(circle at 85% 30%, rgba(23, 77, 131, .45), transparent 40%),
-    var(--navy-dark);
-  color: var(--white);
-  border-bottom: 7px solid var(--yellow);
+  padding: 50px 0 0;
+  background: var(--white);
+  text-align: center;
 }
 
 .club-hero-label {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
   margin-bottom: 20px;
-  color: var(--yellow);
-  font-size: 12px;
+  color: var(--blue);
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.club-hero-label::before {
+  content: "";
+  width: 23px;
+  height: 3px;
+  background: var(--yellow);
 }
 
 .club-hero h1 {
   max-width: 850px;
+  margin-inline: auto;
+  color: var(--navy-dark);
   font-family: var(--font-heading);
-  font-size: clamp(36px, 5vw, 64px);
+  font-size: clamp(36px, 5vw, 52px);
   font-weight: 900;
-  line-height: 1;
+  line-height: 1.05;
   text-transform: uppercase;
 }
 
 .club-hero p {
-  max-width: 650px;
-  margin-top: 22px;
-  color: rgba(255, 255, 255, .8);
-  font-size: 18px;
+  max-width: 750px;
+  margin: 22px auto 0;
+  color: var(--text);
+  font-size: 16px;
   line-height: 1.7;
 }
 
@@ -75,6 +83,14 @@
   height: auto;
   object-fit: cover;
   border-radius: var(--radius);
+}
+
+/* Ajuste de la fotografía de presentación */
+
+.club-two-columns .club-photo {
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  object-position: center bottom;
 }
 
 .club-photo-caption {
@@ -240,15 +256,6 @@
     grid-template-columns: 1fr;
     gap: 35px;
   }
-
- 
-  .club-hero {
-    padding: 80px 0;
-  }
-
-  .club-hero p {
-    font-size: 16px;
-  }
 }
 
  @media (max-width: 600px) {
@@ -259,7 +266,7 @@
 
 @media (max-width: 480px) {
   .club-hero {
-    padding: 65px 0;
+    padding: 30px 0 0;
   }
 
   .club-info-card {
