@@ -26,6 +26,38 @@ Agregar las columnas a los datos del módulo
 $module->columns = $columns;
 
 /*=============================================
+Recuperar configuración del filtro del módulo tabla
+=============================================*/
+
+$filterConfig = json_decode($module->content_module ?? "", true);
+$filterColumn = null;
+$filterOptions = array();
+
+if(!empty($filterConfig) && ($filterConfig["filter"] ?? false) === true){
+
+    foreach($columns as $column){
+
+        if($column->title_column === ($filterConfig["filterColumn"] ?? "") &&
+           $column->type_column === "select"){
+
+            $filterColumn = $column;
+
+            $filterOptions = array_filter(
+                array_map("trim", explode(",", $column->matrix_column ?? "")),
+                function($option){
+                    return $option !== "";
+                }
+            );
+
+            break;
+
+        }
+
+    }
+
+}
+
+/*=============================================
 Traemos contenido de la tabla
 =============================================*/
 $limit = 10;
@@ -281,6 +313,36 @@ Cargamos el módulo tabla
 					</div>
 
 				</div>
+
+				<!--=========================================
+				Filtrar registros por columna configurada
+				===========================================-->
+
+				<?php if ($filterColumn !== null && !empty($filterOptions)): ?>
+
+					<div class="mb-3">
+
+						<select class="form-select form-select-sm rounded"
+								id="columnFilter"
+								aria-label="<?php echo htmlspecialchars($filterColumn->alias_column, ENT_QUOTES, 'UTF-8') ?>">
+
+							<option value="">
+								<?php echo htmlspecialchars($filterColumn->alias_column, ENT_QUOTES, 'UTF-8') ?>: Todos
+							</option>
+
+							<?php foreach ($filterOptions as $option): ?>
+
+								<option value="<?php echo htmlspecialchars($option, ENT_QUOTES, 'UTF-8') ?>">
+									<?php echo htmlspecialchars(urldecode($option), ENT_QUOTES, 'UTF-8') ?>
+								</option>
+
+							<?php endforeach ?>
+
+						</select>
+
+					</div>
+
+				<?php endif ?>
 
 				<!--=========================================
 		        Filtar por búsqueda de registros

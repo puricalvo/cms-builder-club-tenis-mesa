@@ -30,6 +30,17 @@ $(document).on("click", ".myModule", function () {
       $("#graphicsBlock").hide();
 
       /*=============================================
+      Ocultar y reiniciar campos del filtro al cambiar
+      el tipo de módulo
+      =============================================*/
+
+      $("#filterModule").hide();
+      $("#filter_module").val("0");
+      $("#filterColumnModule").hide();
+      $("#filter_column_module").val("");
+      $("#filter_column_module").prop("required", false);
+
+      /*=============================================
 			Aparecer campos de métricas
 			=============================================*/
 
@@ -46,12 +57,19 @@ $(document).on("click", ".myModule", function () {
       }
 
       /*=============================================
-			Aparecer campos de tablas
-			=============================================*/
+      Aparecer campos de tablas
+      =============================================*/
 
       if ($(this).val() == "tables") {
         $("#suffixModule").show();
         $("#editableModule").show();
+
+        /*=============================================
+        Mostrar opción de filtro del módulo tabla
+        =============================================*/
+
+        $("#filterModule").show();
+
         $("#columnsBlock").show();
       }
     });
@@ -149,6 +167,11 @@ $(document).on("click", ".myModule", function () {
         $("#width_module").val(JSON.parse(item).width_module);
         $("#editableModule").show();
         $("#editable_module").val(JSON.parse(item).editable_module);
+        /*=============================================
+        Mostrar opción de filtro al editar el módulo tabla
+        =============================================*/
+
+        $("#filterModule").show();
 
         $("#columnsBlock").show();
 
@@ -157,10 +180,28 @@ $(document).on("click", ".myModule", function () {
         $(".listColumns").html("");
 
         /*=============================================
+        Limpiar selector de columnas del filtro
+        =============================================*/
+
+        $("#filter_column_module")
+          .empty()
+          .append(new Option("Seleccionar columna", ""));
+
+        /*=============================================
 				Visualizar las columnas a editar
 				=============================================*/
 
         JSON.parse(item).columns.forEach((e, i) => {
+          /*=============================================
+          Agregar columnas de tipo Select al filtro
+          =============================================*/
+
+          if (e.type_column == "select") {
+            $("#filter_column_module").append(
+              new Option(e.alias_column, e.title_column),
+            );
+          }
+
           /*=============================================
 					Marcar tipo de columna seleccionado
 					=============================================*/
@@ -346,6 +387,34 @@ $(document).on("click", ".myModule", function () {
         });
 
         $("#indexColumns").val(JSON.stringify(indexColumns));
+
+        /*=============================================
+        Recuperar configuración del filtro del módulo tabla
+        =============================================*/
+
+        var filterConfig = {};
+
+        try {
+          filterConfig =
+            JSON.parse(JSON.parse(item).content_module || "{}") || {};
+        } catch (error) {
+          filterConfig = {};
+        }
+
+        $("#filter_module").val("0");
+        $("#filterColumnModule").hide();
+        $("#filter_column_module").val("");
+
+        if (filterConfig.filter === true && filterConfig.filterColumn) {
+          $("#filter_column_module").val(filterConfig.filterColumn);
+
+          if ($("#filter_column_module").val() === filterConfig.filterColumn) {
+            $("#filter_module").val("1");
+            $("#filterColumnModule").show();
+          }
+        }
+
+        $("#filter_module").trigger("change");
       }
 
       /*=============================================
@@ -373,7 +442,32 @@ $(document).on("click", ".myModule", function () {
     $("#type_module").val("breadcrumbs");
     $("#metricsBlock").hide();
     $("#graphicsBlock").hide();
+
+    /*=============================================
+    Reiniciar campos del filtro del módulo tabla
+    =============================================*/
+
+    $("#filterModule").hide();
+    $("#filter_module").val("0");
+    $("#filterColumnModule").hide();
+    $("#filter_column_module").val("");
+    $("#filter_column_module").prop("required", false);
   });
+});
+
+/*=============================================
+Mostrar u ocultar columna del filtro del módulo tabla
+=============================================*/
+
+$(document).on("change", "#filter_module", function () {
+  if ($(this).val() == "1") {
+    $("#filterColumnModule").show();
+    $("#filter_column_module").prop("required", true);
+  } else {
+    $("#filterColumnModule").hide();
+    $("#filter_column_module").val("");
+    $("#filter_column_module").prop("required", false);
+  }
 });
 
 /*=============================================
@@ -437,6 +531,23 @@ $(document).on("change", ".changeGraphic", function () {
   var object = `{"type":"${$("#graphicType").val()}","table":"${$("#graphicTable").val()}","xAxis":"${$("#graphicX").val()}","yAxis":"${$("#graphicY").val()}","color":"${$("#graphicColor").val()}"}`;
 
   $("#content_module").val(object);
+});
+
+/*=============================================
+Cambio en datos del filtro del módulo tabla
+=============================================*/
+
+$(document).on("change", "#filter_module, #filter_column_module", function () {
+  if ($("#type_module").val() == "tables") {
+    var filterEnabled = $("#filter_module").val() == "1";
+
+    var object = {
+      filter: filterEnabled,
+      filterColumn: filterEnabled ? $("#filter_column_module").val() : "",
+    };
+
+    $("#content_module").val(JSON.stringify(object));
+  }
 });
 
 /*=============================================

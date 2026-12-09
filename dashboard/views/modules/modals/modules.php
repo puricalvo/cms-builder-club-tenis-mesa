@@ -120,6 +120,41 @@
           </div>
 
           <!--=============================================
+          Agregar opción de filtro a la info del módulo tabla
+          ===============================================-->
+
+          <div class="form-group mb-3" id="filterModule" style="display:none">
+
+            <label for="filter_module">Filtro</label>
+
+            <select class="form-select form-select-sm rounded" name="filter_module" id="filter_module">
+              <option value="1">ON</option>
+              <option value="0" selected>OFF</option>
+            </select>
+
+            <div class="valid-feedback">Válido.</div>
+            <div class="invalid-feedback">Campo inválido.</div>
+
+          </div>
+
+          <!--=============================================
+          Seleccionar columna para el filtro del módulo tabla
+          ===============================================-->
+
+          <div class="form-group mb-3" id="filterColumnModule" style="display:none">
+
+            <label for="filter_column_module">Columna del filtro</label>
+
+            <select class="form-select form-select-sm rounded" name="filter_column_module" id="filter_column_module">
+              <option value="">Seleccionar columna</option>
+            </select>
+
+            <div class="valid-feedback">Válido.</div>
+            <div class="invalid-feedback">Campo inválido.</div>
+
+          </div>
+
+          <!--=============================================
           Agregar campos para métricas
           ===============================================-->
 

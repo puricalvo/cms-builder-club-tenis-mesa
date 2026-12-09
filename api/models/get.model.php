@@ -388,8 +388,7 @@ class GetModel{
 	Peticiones GET para el buscador sin relaciones
 	=============================================*/
 
-	static public function getDataSearch($table, $select, $linkTo, $search,$orderBy,$orderMode,$startAt,$endAt){
-
+	static public function getDataSearch($table, $select, $linkTo, $search,$orderBy,$orderMode,$startAt,$endAt,$columnFilter = null,$columnFilterValue = null){
 		/*=============================================
 		Validar existencia de la tabla y de las columnas
 		=============================================*/
@@ -399,6 +398,25 @@ class GetModel{
 
 		foreach ($linkToArray  as $key => $value) {
 			array_push($selectArray, $value);
+		}
+
+		/*=============================================
+		Validar parámetros del filtro por columna
+		=============================================*/
+
+		if($columnFilter !== null || $columnFilterValue !== null){
+
+			if(!is_string($columnFilter) ||
+			!preg_match('/^[a-zA-Z0-9_]+$/D', $columnFilter) ||
+			!is_string($columnFilterValue) ||
+			$columnFilterValue === ""){
+
+				return null;
+
+			}
+
+			array_push($selectArray, $columnFilter);
+
 		}
 
 		$selectArray = array_unique($selectArray);
@@ -411,6 +429,39 @@ class GetModel{
 
 		$searchArray = explode(",",$search);
 		$linkToText = "";
+
+		/*=============================================
+		Preparar parámetro del término de búsqueda
+		=============================================*/
+
+		$searchParam = "searchTermValue";
+
+		while(in_array($searchParam, $linkToArray, true)){
+
+			$searchParam .= "_";
+
+		}
+
+		$searchValue = "%".$searchArray[0]."%";
+
+		/*=============================================
+		Preparar filtro por columna configurada
+		=============================================*/
+
+		$columnFilterText = "";
+		$columnFilterParam = "configuredFilterValue";
+
+		if($columnFilter !== null && $columnFilterValue !== null){
+
+			while(in_array($columnFilterParam, $linkToArray, true)){
+
+				$columnFilterParam .= "_";
+
+			}
+
+			$columnFilterText = "AND `$columnFilter` = :".$columnFilterParam;
+
+		}
 
 		if(count($linkToArray)>1){
 
@@ -429,7 +480,7 @@ class GetModel{
 		Sin ordenar y sin limitar datos
 		=============================================*/
 
-		$sql = "SELECT $select FROM $table WHERE $linkToArray[0] LIKE '%$searchArray[0]%' $linkToText";
+		$sql = "SELECT $select FROM $table WHERE $linkToArray[0] LIKE :$searchParam $linkToText $columnFilterText";
 
 		/*=============================================
 		Ordenar datos sin limites
@@ -437,8 +488,7 @@ class GetModel{
 
 		if($orderBy != null && $orderMode != null && $startAt == null && $endAt == null){
 
-			$sql = "SELECT $select FROM $table WHERE $linkToArray[0] LIKE '%$searchArray[0]%' $linkToText ORDER BY $orderBy $orderMode";
-
+			$sql = "SELECT $select FROM $table WHERE $linkToArray[0] LIKE :$searchParam $linkToText $columnFilterText ORDER BY $orderBy $orderMode";
 		}
 
 		/*=============================================
@@ -447,21 +497,25 @@ class GetModel{
 
 		if($orderBy != null && $orderMode != null && $startAt != null && $endAt != null){
 
-			$sql = "SELECT $select FROM $table WHERE $linkToArray[0] LIKE '%$searchArray[0]%' $linkToText ORDER BY $orderBy $orderMode LIMIT $startAt, $endAt";
-
+			$sql = "SELECT $select FROM $table WHERE $linkToArray[0] LIKE :$searchParam $linkToText $columnFilterText ORDER BY $orderBy $orderMode LIMIT $startAt, $endAt";
 		}
-
 		/*=============================================
 		Limitar datos sin ordenar
 		=============================================*/
 
 		if($orderBy == null && $orderMode == null && $startAt != null && $endAt != null){
 
-			$sql = "SELECT $select FROM $table WHERE $linkToArray[0] LIKE '%$searchArray[0]%' $linkToText LIMIT $startAt, $endAt";
+			$sql = "SELECT $select FROM $table WHERE $linkToArray[0] LIKE :$searchParam $linkToText $columnFilterText LIMIT $startAt, $endAt";
 
 		}
 
 		$stmt = Connection::connect()->prepare($sql);
+
+		/*=============================================
+		Vincular término de búsqueda
+		=============================================*/
+
+		$stmt -> bindValue(":".$searchParam, $searchValue, PDO::PARAM_STR);
 
 		foreach ($linkToArray as $key => $value) {
 
@@ -470,6 +524,16 @@ class GetModel{
 				$stmt -> bindParam(":".$value, $searchArray[$key], PDO::PARAM_STR);
 
 			}
+
+		}
+
+		/*=============================================
+		Vincular valor del filtro por columna
+		=============================================*/
+
+		if($columnFilterText !== ""){
+
+			$stmt -> bindValue(":".$columnFilterParam, $columnFilterValue, PDO::PARAM_STR);
 
 		}
 
@@ -615,7 +679,7 @@ class GetModel{
 	Peticiones GET para selección de rangos
 	=============================================*/
 
-	static public function getDataRange($table,$select,$linkTo,$between1,$between2,$orderBy,$orderMode,$startAt,$endAt, $filterTo, $inTo){
+	static public function getDataRange($table,$select,$linkTo,$between1,$between2,$orderBy,$orderMode,$startAt,$endAt, $filterTo, $inTo,$columnFilter = null,$columnFilterValue = null){
 
 		/*=============================================
 		Validar existencia de la tabla y de las columnas
@@ -639,6 +703,25 @@ class GetModel{
 			array_push($selectArray, $value);
 		}
 
+		/*=============================================
+		Validar parámetros del filtro por columna
+		=============================================*/
+
+		if($columnFilter !== null || $columnFilterValue !== null){
+
+			if(!is_string($columnFilter) ||
+			!preg_match('/^[a-zA-Z0-9_]+$/D', $columnFilter) ||
+			!is_string($columnFilterValue) ||
+			$columnFilterValue === ""){
+
+				return null;
+
+			}
+
+			array_push($selectArray, $columnFilter);
+
+		}
+
 		$selectArray = array_unique($selectArray);
 		
 		if(empty(Connection::getColumnsData($table,$selectArray ))){
@@ -656,10 +739,22 @@ class GetModel{
 		}
 
 		/*=============================================
+		Preparar filtro por columna configurada
+		=============================================*/
+
+		$columnFilterText = "";
+
+		if($columnFilter !== null && $columnFilterValue !== null){
+
+			$columnFilterText = "AND `$columnFilter` = :configuredFilterValue";
+
+		}
+
+		/*=============================================
 		Sin ordenar y sin limitar datos
 		=============================================*/
 
-		$sql = "SELECT $select FROM $table WHERE $linkTo BETWEEN '$between1' AND '$between2' $filter";
+		$sql = "SELECT $select FROM $table WHERE $linkTo BETWEEN :rangeStartValue AND :rangeEndValue $filter $columnFilterText";
 
 		/*=============================================
 		Ordenar datos sin limites
@@ -667,7 +762,7 @@ class GetModel{
 
 		if($orderBy != null && $orderMode != null && $startAt == null && $endAt == null){
 
-			$sql = "SELECT $select FROM $table WHERE $linkTo BETWEEN '$between1' AND '$between2' $filter ORDER BY $orderBy $orderMode";
+			$sql = "SELECT $select FROM $table WHERE $linkTo BETWEEN :rangeStartValue AND :rangeEndValue $filter $columnFilterText ORDER BY $orderBy $orderMode";
 
 		}
 
@@ -677,7 +772,7 @@ class GetModel{
 
 		if($orderBy != null && $orderMode != null && $startAt != null && $endAt != null){
 
-			$sql = "SELECT $select FROM $table WHERE $linkTo BETWEEN '$between1' AND '$between2' $filter ORDER BY $orderBy $orderMode LIMIT $startAt, $endAt";
+			$sql = "SELECT $select FROM $table WHERE $linkTo BETWEEN :rangeStartValue AND :rangeEndValue $filter $columnFilterText ORDER BY $orderBy $orderMode LIMIT :startAt, :endAt";
 
 		}
 
@@ -687,11 +782,39 @@ class GetModel{
 
 		if($orderBy == null && $orderMode == null && $startAt != null && $endAt != null){
 
-			$sql = "SELECT $select FROM $table WHERE $linkTo BETWEEN '$between1' AND '$between2' $filter LIMIT $startAt, $endAt";
+			$sql = "SELECT $select FROM $table WHERE $linkTo BETWEEN :rangeStartValue AND :rangeEndValue $filter $columnFilterText LIMIT :startAt, :endAt";
 
 		}
 
 		$stmt = Connection::connect()->prepare($sql);
+
+		/*=============================================
+		Vincular valores del rango de fechas
+		=============================================*/
+
+		$stmt -> bindValue(":rangeStartValue", $between1, PDO::PARAM_STR);
+		$stmt -> bindValue(":rangeEndValue", $between2, PDO::PARAM_STR);
+
+		/*=============================================
+		Vincular valores de paginación
+		=============================================*/
+
+		if($startAt !== null && $endAt !== null){
+
+			$stmt -> bindValue(":startAt", (int)$startAt, PDO::PARAM_INT);
+			$stmt -> bindValue(":endAt", (int)$endAt, PDO::PARAM_INT);
+
+		}
+
+		/*=============================================
+		Vincular valor del filtro por columna
+		=============================================*/
+
+		if($columnFilterText !== ""){
+
+			$stmt -> bindValue(":configuredFilterValue", $columnFilterValue, PDO::PARAM_STR);
+
+		}
 
 		try{
 

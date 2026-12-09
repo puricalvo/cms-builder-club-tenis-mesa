@@ -13,6 +13,65 @@ class ModulesController{
 
 		if(isset($_POST["title_module"])){
 
+		/*=============================================
+			Validar configuración del filtro del módulo tabla
+			=============================================*/
+
+			if($_POST["type_module"] == "tables"){
+
+				$filterEnabled = ($_POST["filter_module"] ?? "0") == "1";
+				$filterColumn = $_POST["filter_column_module"] ?? "";
+
+				if($filterEnabled){
+
+					$validFilterColumn = false;
+					$filterIndexes = json_decode($_POST["indexColumns"] ?? "[]", true);
+
+					if(is_array($filterIndexes)){
+
+						foreach($filterIndexes as $index){
+
+							$columnTitle = str_replace(" ","_",$_POST["title_column_".$index] ?? "");
+							$columnType = $_POST["type_column_".$index] ?? "";
+
+							if($columnTitle === $filterColumn && $columnType === "select"){
+
+								$validFilterColumn = true;
+								break;
+
+							}
+
+						}
+
+					}
+
+					if(!$validFilterColumn){
+
+						echo '
+
+							<script>
+
+								fncMatPreloader("off");
+								fncFormatInputs();
+								fncToastr("error","ERROR: Seleccione una columna válida para el filtro");
+
+							</script>
+
+						';
+
+						return;
+
+					}
+
+				}
+
+				$_POST["content_module"] = json_encode(array(
+					"filter" => $filterEnabled,
+					"filterColumn" => $filterEnabled ? $filterColumn : ""
+				));
+
+			}
+
 			/* echo '<script>
 
 				fncMatPreloader("on");
@@ -28,7 +87,7 @@ class ModulesController{
 
 				$url = "modules?id=".base64_decode($_POST["id_module"])."&nameId=id_module&token=".$_SESSION["admin"]->token_admin."&table=admins&suffix=admin";
 				$method = "PUT";
-				$fields = "title_module=".strtolower(trim($_POST["title_module"]))."&suffix_module=".strtolower(trim($_POST["suffix_module"]))."&content_module=".$_POST["content_module"]."&width_module=".$_POST["width_module"]."&editable_module=".$_POST["editable_module"];
+				$fields = "title_module=".strtolower(trim($_POST["title_module"]))."&suffix_module=".strtolower(trim($_POST["suffix_module"]))."&content_module=".urlencode($_POST["content_module"])."&width_module=".$_POST["width_module"]."&editable_module=".$_POST["editable_module"];
 
 				$title_module = strtolower(trim($_POST["title_module"]));
 				$suffix_module = strtolower(trim($_POST["suffix_module"]));

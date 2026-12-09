@@ -60,10 +60,10 @@ class GetController{
 	Peticiones GET para el buscador sin relaciones
 	=============================================*/
 
-	static public function getDataSearch($table, $select, $linkTo, $search,$orderBy,$orderMode,$startAt,$endAt){
+	static public function getDataSearch($table, $select, $linkTo, $search,$orderBy,$orderMode,$startAt,$endAt,$columnFilter = null,$columnFilterValue = null){
 
-		$response = GetModel::getDataSearch($table, $select, $linkTo, $search,$orderBy,$orderMode,$startAt,$endAt);
-		
+		$response = GetModel::getDataSearch($table, $select, $linkTo, $search,$orderBy,$orderMode,$startAt,$endAt,$columnFilter,$columnFilterValue);
+
 		$return = new GetController();
 		$return -> fncResponse($response);
 
@@ -86,10 +86,10 @@ class GetController{
 	Peticiones GET para selección de rangos
 	=============================================*/
 
-	static public function getDataRange($table,$select,$linkTo,$between1,$between2,$orderBy,$orderMode,$startAt,$endAt, $filterTo, $inTo){
+	static public function getDataRange($table,$select,$linkTo,$between1,$between2,$orderBy,$orderMode,$startAt,$endAt, $filterTo, $inTo,$columnFilter = null,$columnFilterValue = null){
 
-		$response = GetModel::getDataRange($table,$select,$linkTo,$between1,$between2,$orderBy,$orderMode,$startAt,$endAt, $filterTo, $inTo);
-		
+		$response = GetModel::getDataRange($table,$select,$linkTo,$between1,$between2,$orderBy,$orderMode,$startAt,$endAt, $filterTo, $inTo,$columnFilter,$columnFilterValue);
+
 		$return = new GetController();
 		$return -> fncResponse($response);
 

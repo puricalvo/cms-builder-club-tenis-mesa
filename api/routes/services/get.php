@@ -10,6 +10,8 @@ $startAt = $_GET["startAt"] ?? null;
 $endAt = $_GET["endAt"] ?? null;
 $filterTo = $_GET["filterTo"] ?? null;
 $inTo = $_GET["inTo"] ?? null;
+$columnFilter = $_GET["columnFilter"] ?? null;
+$columnFilterValue = $_GET["columnFilterValue"] ?? null;
 
 $response = new GetController();
 
@@ -43,7 +45,7 @@ Peticiones GET para el buscador sin relaciones
 
 }else if(!isset($_GET["rel"]) && !isset($_GET["type"]) && isset($_GET["linkTo"]) && isset($_GET["search"])){
 
-	$response -> getDataSearch($table, $select,$_GET["linkTo"],$_GET["search"],$orderBy,$orderMode,$startAt,$endAt);
+	$response -> getDataSearch($table, $select,$_GET["linkTo"],$_GET["search"],$orderBy,$orderMode,$startAt,$endAt,$columnFilter,$columnFilterValue);
 
 /*=============================================
 Peticiones GET para el buscador con relaciones
@@ -60,7 +62,7 @@ Peticiones GET para selección de rangos
 
 }else if(!isset($_GET["rel"]) && !isset($_GET["type"]) && isset($_GET["linkTo"]) && isset($_GET["between1"]) && isset($_GET["between2"])){
 
-	$response -> getDataRange($table,$select,$_GET["linkTo"],$_GET["between1"],$_GET["between2"],$orderBy,$orderMode,$startAt,$endAt, $filterTo, $inTo);
+	$response -> getDataRange($table,$select,$_GET["linkTo"],$_GET["between1"],$_GET["between2"],$orderBy,$orderMode,$startAt,$endAt, $filterTo, $inTo, $columnFilter, $columnFilterValue);
 
 /*=============================================
 Peticiones GET para selección de rangos con relaciones

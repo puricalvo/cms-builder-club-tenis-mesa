@@ -171,6 +171,34 @@ $(document).on("keyup", "#searchItem", function () {
 });
 
 /*=============================================
+Filtrar registros por columna configurada
+=============================================*/
+
+$(document).on("change", "#columnFilter", function () {
+  var contentModule = $("#contentModule").val();
+  var orderBy = $("#orderByTable").val();
+  var orderMode = $("#orderModeTable").val();
+  var limit = $("#limitTable").val();
+  var page = 1;
+  var filter = "columnFilter";
+  var search = $("#searchTable").val();
+  var between1 = $("#between1").val();
+  var between2 = $("#between2").val();
+
+  loadAjaxTable(
+    contentModule,
+    orderBy,
+    orderMode,
+    limit,
+    page,
+    filter,
+    search,
+    between1,
+    between2,
+  );
+});
+
+/*=============================================
 Filtrar por fechas
 =============================================*/
 
@@ -289,6 +317,12 @@ function loadAjaxTable(
   data.append("between1", between1);
   data.append("between2", between2);
 
+  /*=============================================
+  Enviar valor del filtro configurado en el módulo tabla
+  =============================================*/
+
+  data.append("columnFilterValue", $("#columnFilter").val() || "");
+
   $.ajax({
     url: "/ajax/dynamic-tables.ajax.php",
     method: "POST",
@@ -325,7 +359,8 @@ function loadAjaxTable(
           filter == "limit" ||
           filter == "order" ||
           filter == "search" ||
-          filter == "range"
+          filter == "range" ||
+          filter == "columnFilter"
         ) {
           /*=============================================
 					Actualizamos la paginación
