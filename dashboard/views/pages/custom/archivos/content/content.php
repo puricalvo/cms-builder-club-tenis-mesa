@@ -72,15 +72,11 @@ CONTENT
 
 		?>
 
-		<?php if ($totalFiles > 1): ?>
-
-			<div id="btnControl" class="d-flex justify-content-center mb-5">
-				<div>
-					<button class="btn btn-sm rounded backColor px-3 py-2">Cargar más archivos</button>
-				</div>
+		<div id="btnControl" class="<?php echo $totalFiles > 1 ? 'd-flex' : 'd-none' ?> justify-content-center mb-5">
+			<div>
+				<button class="btn btn-sm rounded backColor px-3 py-2">Cargar más archivos</button>
 			</div>
-
-		<?php endif ?>
+		</div>
 
 		<div id="scrollControl" class="py-1"></div>
 

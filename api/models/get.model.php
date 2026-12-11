@@ -15,11 +15,11 @@ class GetModel{
 		=============================================*/
 
 		$selectArray = explode(",",$select);
-		
+
 		if(empty(Connection::getColumnsData($table, $selectArray))){
-			
+
 			return null;
-		
+
 		}
 
 		/*=============================================
@@ -67,7 +67,7 @@ class GetModel{
 		}catch(PDOException $Exception){
 
 			return null;
-		
+
 		}
 
 		return $stmt -> fetchAll(PDO::FETCH_CLASS);
@@ -77,7 +77,7 @@ class GetModel{
 	/*=============================================
 	Peticiones GET con filtro
 	=============================================*/
-	
+
 	static public function getDataFilter($table, $select, $linkTo, $equalTo, $orderBy,$orderMode,$startAt,$endAt){
 
 		/*=============================================
@@ -94,19 +94,19 @@ class GetModel{
 		$selectArray = array_unique($selectArray);
 
 
-		if(empty(Connection::getColumnsData($table,$selectArray ))){	
-			
+		if(empty(Connection::getColumnsData($table,$selectArray ))){
+
 			return null;
 
 		}
-		
+
 		$equalToArray = explode(",",$equalTo);
 		$linkToText = "";
 
 		if(count($linkToArray)>1){
 
 			foreach ($linkToArray as $key => $value) {
-				
+
 				if($key > 0){
 
 					$linkToText .= "AND ".$value." = :".$value." ";
@@ -154,7 +154,7 @@ class GetModel{
 		$stmt = Connection::connect()->prepare($sql);
 
 		foreach ($linkToArray as $key => $value) {
-			
+
 			$stmt -> bindParam(":".$value, $equalToArray[$key], PDO::PARAM_STR);
 
 		}
@@ -166,7 +166,7 @@ class GetModel{
 		}catch(PDOException $Exception){
 
 			return null;
-		
+
 		}
 
 		return $stmt -> fetchAll(PDO::FETCH_CLASS);
@@ -182,7 +182,7 @@ class GetModel{
 		/*=============================================
 		Validar existencia de las columnas
 		=============================================*/
-	
+
 		$relArray = explode(",", $rel);
 		$typeArray = explode(",", $type);
 		$innerJoinText = "";
@@ -194,13 +194,13 @@ class GetModel{
 				/*=============================================
 				Validar existencia de la tabla y de las columnas
 				=============================================*/
-				
+
 				if(empty(Connection::getColumnsData($value,["*"]))){
 
 					return null;
 
 				}
-				
+
 				if($key > 0){
 
 					$innerJoinText .= "INNER JOIN ".$value." ON ".$relArray[0].".id_".$typeArray[$key]."_".$typeArray[0] ." = ".$value.".id_".$typeArray[$key]." ";
@@ -253,7 +253,7 @@ class GetModel{
 			}catch(PDOException $Exception){
 
 				return null;
-			
+
 			}
 
 			return $stmt -> fetchAll(PDO::FETCH_CLASS);
@@ -262,7 +262,7 @@ class GetModel{
 
 			return null;
 		}
-		
+
 	}
 
 	/*=============================================
@@ -307,13 +307,13 @@ class GetModel{
 				/*=============================================
 				Validar existencia de la tabla
 				=============================================*/
-				
+
 				if(empty(Connection::getColumnsData($value, ["*"]))){
 
 					return null;
 
 				}
-				
+
 				if($key > 0){
 
 					$innerJoinText .= "INNER JOIN ".$value." ON ".$relArray[0].".id_".$typeArray[$key]."_".$typeArray[0] ." = ".$value.".id_".$typeArray[$key]." ";
@@ -360,7 +360,7 @@ class GetModel{
 			$stmt = Connection::connect()->prepare($sql);
 
 			foreach ($linkToArray as $key => $value) {
-			
+
 				$stmt -> bindParam(":".$value, $equalToArray[$key], PDO::PARAM_STR);
 
 			}
@@ -372,7 +372,7 @@ class GetModel{
 			}catch(PDOException $Exception){
 
 				return null;
-			
+
 			}
 
 			return $stmt -> fetchAll(PDO::FETCH_CLASS);
@@ -381,17 +381,18 @@ class GetModel{
 
 			return null;
 		}
-		
+
 	}
 
 	/*=============================================
 	Peticiones GET para el buscador sin relaciones
 	=============================================*/
 
-	static public function getDataSearch($table, $select, $linkTo, $search,$orderBy,$orderMode,$startAt,$endAt,$columnFilter = null,$columnFilterValue = null){
-		/*=============================================
-		Validar existencia de la tabla y de las columnas
-		=============================================*/
+	static public function getDataSearch($table, $select, $linkTo, $search,$orderBy,$orderMode,$startAt,$endAt,$columnFilter = null,$columnFilterValue = null,$dateFilterColumn = null,$dateFilterStart = null,$dateFilterEnd = null){
+
+	/*=============================================
+	Validar existencia de la tabla y de las columnas
+	=============================================*/
 
 		$linkToArray = explode(",",$linkTo);
 		$selectArray = explode(",",$select);
@@ -419,10 +420,39 @@ class GetModel{
 
 		}
 
+		/*=============================================
+		Validar parámetros del filtro de fechas
+		=============================================*/
+
+		if($dateFilterColumn !== null || $dateFilterStart !== null || $dateFilterEnd !== null){
+
+			if(!is_string($dateFilterColumn) ||
+			!preg_match('/^[a-zA-Z0-9_]+$/D', $dateFilterColumn) ||
+			!is_string($dateFilterStart) ||
+			!is_string($dateFilterEnd) ||
+			!preg_match('/^\d{4}-\d{2}-\d{2}$/D', $dateFilterStart) ||
+			!preg_match('/^\d{4}-\d{2}-\d{2}$/D', $dateFilterEnd)){
+
+				return null;
+
+			}
+
+			if(!checkdate((int)substr($dateFilterStart,5,2),(int)substr($dateFilterStart,8,2),(int)substr($dateFilterStart,0,4)) ||
+			!checkdate((int)substr($dateFilterEnd,5,2),(int)substr($dateFilterEnd,8,2),(int)substr($dateFilterEnd,0,4)) ||
+			$dateFilterStart > $dateFilterEnd){
+
+				return null;
+
+			}
+
+			array_push($selectArray, $dateFilterColumn);
+
+		}
+
 		$selectArray = array_unique($selectArray);
-		
+
 		if(empty(Connection::getColumnsData($table,$selectArray ))){
-			
+
 			return null;
 
 		}
@@ -463,10 +493,36 @@ class GetModel{
 
 		}
 
+		/*=============================================
+		Preparar filtro por rango de fechas
+		=============================================*/
+
+		$dateFilterText = "";
+		$dateStartParam = "dateFilterStartValue";
+		$dateEndParam = "dateFilterEndValue";
+
+		if($dateFilterColumn !== null && $dateFilterStart !== null && $dateFilterEnd !== null){
+
+			while(in_array($dateStartParam, $linkToArray, true)){
+
+				$dateStartParam .= "_";
+
+			}
+
+			while(in_array($dateEndParam, $linkToArray, true)){
+
+				$dateEndParam .= "_";
+
+			}
+
+			$dateFilterText = "AND `$dateFilterColumn` BETWEEN :".$dateStartParam." AND :".$dateEndParam;
+
+		}
+
 		if(count($linkToArray)>1){
 
 			foreach ($linkToArray as $key => $value) {
-				
+
 				if($key > 0){
 
 					$linkToText .= "AND ".$value." = :".$value." ";
@@ -480,7 +536,7 @@ class GetModel{
 		Sin ordenar y sin limitar datos
 		=============================================*/
 
-		$sql = "SELECT $select FROM $table WHERE $linkToArray[0] LIKE :$searchParam $linkToText $columnFilterText";
+		$sql = "SELECT $select FROM $table WHERE $linkToArray[0] LIKE :$searchParam $linkToText $columnFilterText $dateFilterText";
 
 		/*=============================================
 		Ordenar datos sin limites
@@ -488,7 +544,7 @@ class GetModel{
 
 		if($orderBy != null && $orderMode != null && $startAt == null && $endAt == null){
 
-			$sql = "SELECT $select FROM $table WHERE $linkToArray[0] LIKE :$searchParam $linkToText $columnFilterText ORDER BY $orderBy $orderMode";
+			$sql = "SELECT $select FROM $table WHERE $linkToArray[0] LIKE :$searchParam $linkToText $columnFilterText $dateFilterText ORDER BY $orderBy $orderMode";
 		}
 
 		/*=============================================
@@ -497,7 +553,7 @@ class GetModel{
 
 		if($orderBy != null && $orderMode != null && $startAt != null && $endAt != null){
 
-			$sql = "SELECT $select FROM $table WHERE $linkToArray[0] LIKE :$searchParam $linkToText $columnFilterText ORDER BY $orderBy $orderMode LIMIT $startAt, $endAt";
+			$sql = "SELECT $select FROM $table WHERE $linkToArray[0] LIKE :$searchParam $linkToText $columnFilterText $dateFilterText ORDER BY $orderBy $orderMode LIMIT $startAt, $endAt";
 		}
 		/*=============================================
 		Limitar datos sin ordenar
@@ -505,7 +561,7 @@ class GetModel{
 
 		if($orderBy == null && $orderMode == null && $startAt != null && $endAt != null){
 
-			$sql = "SELECT $select FROM $table WHERE $linkToArray[0] LIKE :$searchParam $linkToText $columnFilterText LIMIT $startAt, $endAt";
+			$sql = "SELECT $select FROM $table WHERE $linkToArray[0] LIKE :$searchParam $linkToText $columnFilterText $dateFilterText LIMIT $startAt, $endAt";
 
 		}
 
@@ -520,7 +576,7 @@ class GetModel{
 		foreach ($linkToArray as $key => $value) {
 
 			if($key > 0){
-			
+
 				$stmt -> bindParam(":".$value, $searchArray[$key], PDO::PARAM_STR);
 
 			}
@@ -537,6 +593,17 @@ class GetModel{
 
 		}
 
+		/*=============================================
+		Vincular valores del filtro de fechas
+		=============================================*/
+
+		if($dateFilterText !== ""){
+
+			$stmt -> bindValue(":".$dateStartParam, $dateFilterStart, PDO::PARAM_STR);
+			$stmt -> bindValue(":".$dateEndParam, $dateFilterEnd, PDO::PARAM_STR);
+
+		}
+
 		try{
 
 			$stmt -> execute();
@@ -544,7 +611,7 @@ class GetModel{
 		}catch(PDOException $Exception){
 
 			return null;
-		
+
 		}
 
 		return $stmt -> fetchAll(PDO::FETCH_CLASS);
@@ -570,7 +637,7 @@ class GetModel{
 		if(count($linkToArray)>1){
 
 			foreach ($linkToArray as $key => $value) {
-				
+
 				if($key > 0){
 
 					$linkToText .= "AND ".$value." = :".$value." ";
@@ -578,7 +645,7 @@ class GetModel{
 			}
 
 		}
-	
+
 		/*=============================================
 		Organizamos las relaciones
 		=============================================*/
@@ -594,13 +661,13 @@ class GetModel{
 				/*=============================================
 				Validar existencia de la tabla
 				=============================================*/
-				
+
 				if(empty(Connection::getColumnsData($value, ["*"]))){
 
 					return null;
 
 				}
-				
+
 				if($key > 0){
 
 					$innerJoinText .= "INNER JOIN ".$value." ON ".$relArray[0].".id_".$typeArray[$key]."_".$typeArray[0] ." = ".$value.".id_".$typeArray[$key]." ";
@@ -649,7 +716,7 @@ class GetModel{
 			foreach ($linkToArray as $key => $value) {
 
 				if($key > 0){
-				
+
 					$stmt -> bindParam(":".$value, $searchArray[$key], PDO::PARAM_STR);
 
 				}
@@ -663,7 +730,7 @@ class GetModel{
 			}catch(PDOException $Exception){
 
 				return null;
-			
+
 			}
 
 			return $stmt -> fetchAll(PDO::FETCH_CLASS);
@@ -672,7 +739,7 @@ class GetModel{
 
 			return null;
 		}
-		
+
 	}
 
 	/*=============================================
@@ -723,9 +790,9 @@ class GetModel{
 		}
 
 		$selectArray = array_unique($selectArray);
-		
+
 		if(empty(Connection::getColumnsData($table,$selectArray ))){
-			
+
 			return null;
 
 		}
@@ -823,7 +890,7 @@ class GetModel{
 		}catch(PDOException $Exception){
 
 			return null;
-		
+
 		}
 
 		return $stmt -> fetchAll(PDO::FETCH_CLASS);
@@ -841,7 +908,7 @@ class GetModel{
 		=============================================*/
 
 		$linkToArray = explode(",",$linkTo);
-		
+
 		if($filterTo != null){
 			$filterToArray = explode(",",$filterTo);
 		}else{
@@ -867,14 +934,14 @@ class GetModel{
 				/*=============================================
 				Validar existencia de la tabla
 				=============================================*/
-				
+
 				if(empty(Connection::getColumnsData($value, ["*"]))){
 
 					return null;
 
 				}
 
-				
+
 				if($key > 0){
 
 					$innerJoinText .= "INNER JOIN ".$value." ON ".$relArray[0].".id_".$typeArray[$key]."_".$typeArray[0]." = ".$value.".id_".$typeArray[$key]." ";
@@ -926,7 +993,7 @@ class GetModel{
 			}catch(PDOException $Exception){
 
 				return null;
-			
+
 			}
 
 			return $stmt -> fetchAll(PDO::FETCH_CLASS);

@@ -58,6 +58,7 @@ class DynamicTablesController{
 	public $between1;
 	public $between2;
 	public $columnFilterValue;
+	public $dateFilterColumn;
 
 	public function loadAjaxTable(){
 
@@ -73,8 +74,16 @@ class DynamicTablesController{
 
 		$filterColumn = null;
 		$filterValue = "";
+		$dateColumn = "date_created_".$module->suffix_module;
 
-		if(is_string($this->columnFilterValue) && $this->columnFilterValue !== ""){
+		/*=============================================
+		Comprobar filtros activos
+		=============================================*/
+
+		$hasColumnFilter = is_string($this->columnFilterValue) && $this->columnFilterValue !== "";
+		$hasDateFilter = is_string($this->dateFilterColumn) && $this->dateFilterColumn !== "";
+
+		if($hasColumnFilter || $hasDateFilter){
 
 			$url = "modules?linkTo=id_module&equalTo=".(int)$module->id_module;
 			$method = "GET";
@@ -95,8 +104,7 @@ class DynamicTablesController{
 
 				if($originalModule->type_module === "tables" &&
 				$originalModule->title_module === $module->title_module &&
-				$originalModule->suffix_module === $module->suffix_module &&
-				($filterConfig["filter"] ?? false) === true){
+				$originalModule->suffix_module === $module->suffix_module){
 
 					$url = "columns?linkTo=id_module_column&equalTo=".(int)$originalModule->id_module;
 
@@ -110,7 +118,25 @@ class DynamicTablesController{
 
 						foreach($originalColumns->results as $column){
 
-							if($column->title_column === ($filterConfig["filterColumn"] ?? "") &&
+							/*=============================================
+							Validar columna de fecha seleccionada
+							=============================================*/
+
+							if($hasDateFilter &&
+							$column->title_column === $this->dateFilterColumn &&
+							$column->type_column === "date"){
+
+								$dateColumn = $column->title_column;
+
+							}
+
+							/*=============================================
+							Validar filtro por columna configurada
+							=============================================*/
+
+							if($hasColumnFilter &&
+							($filterConfig["filter"] ?? false) === true &&
+							$column->title_column === ($filterConfig["filterColumn"] ?? "") &&
 							$column->type_column === "select"){
 
 								$filterOptions = array_filter(
@@ -126,8 +152,6 @@ class DynamicTablesController{
 									$filterValue = $this->columnFilterValue;
 
 								}
-
-								break;
 
 							}
 
@@ -152,6 +176,12 @@ class DynamicTablesController{
 			$filterQuery = "&columnFilter=".rawurlencode($filterColumn)."&columnFilterValue=".rawurlencode($filterValue);
 
 		}
+
+		/*=============================================
+		Preparar parámetros del filtro de fechas para la API
+		=============================================*/
+
+		$dateFilterQuery = "&dateFilterColumn=".rawurlencode($dateColumn)."&dateFilterStart=".rawurlencode($this->between1)."&dateFilterEnd=".rawurlencode($this->between2);
 
 
     	/*=============================================
@@ -193,7 +223,7 @@ class DynamicTablesController{
 			=============================================*/
 			foreach ($linkTo as $key => $value) {
 
-				$url = $module->title_module."?linkTo=".$value."&search=".str_replace(" ", "_", $this->search)."&orderBy=".$this->orderBy."&orderMode=".$this->orderMode."&startAt=".$startAt."&endAt=".$this->limit.$filterQuery;
+				$url = $module->title_module."?linkTo=".$value."&search=".str_replace(" ", "_", $this->search)."&orderBy=".$this->orderBy."&orderMode=".$this->orderMode."&startAt=".$startAt."&endAt=".$this->limit.$filterQuery.$dateFilterQuery;
 				$method = "GET";
 				$fields = array();
 
@@ -207,7 +237,7 @@ class DynamicTablesController{
 					Traemos contenido total de la tabla
 					=============================================*/
 					
-					$url = $module->title_module."?linkTo=".$value."&search=".str_replace(" ", "_", $this->search)."&select=id_".$module->suffix_module.$filterQuery;
+					$url = $module->title_module."?linkTo=".$value."&search=".str_replace(" ", "_", $this->search)."&select=id_".$module->suffix_module.$filterQuery.$dateFilterQuery;
 					$totalData = CurlController::request($url,$method,$fields)->total;
 					$totalPages = ceil($totalData/$this->limit);
 
@@ -222,7 +252,7 @@ class DynamicTablesController{
 			
 		}else{
 
-			$url = $module->title_module."?linkTo=date_created_".$module->suffix_module."&between1=".$this->between1."&between2=".$this->between2."&orderBy=".$this->orderBy."&orderMode=".$this->orderMode."&startAt=".$startAt."&endAt=".$this->limit.$filterQuery;
+			$url = $module->title_module."?linkTo=".$dateColumn."&between1=".$this->between1."&between2=".$this->between2."&orderBy=".$this->orderBy."&orderMode=".$this->orderMode."&startAt=".$startAt."&endAt=".$this->limit.$filterQuery;
 			$method = "GET";
 			$fields = array();
 
@@ -236,7 +266,7 @@ class DynamicTablesController{
 				Traemos contenido total de la tabla
 				=============================================*/
 				
-				$url = $module->title_module."?linkTo=date_created_".$module->suffix_module."&between1=".$this->between1."&between2=".$this->between2."&select=id_".$module->suffix_module.$filterQuery;
+				$url = $module->title_module."?linkTo=".$dateColumn."&between1=".$this->between1."&between2=".$this->between2."&select=id_".$module->suffix_module.$filterQuery;
 				$totalData = CurlController::request($url,$method,$fields)->total;
 				$totalPages = ceil($totalData/$this->limit);
 				
@@ -626,6 +656,7 @@ if(isset($_POST["contentModule"])){
     $ajax -> between1 = $_POST["between1"];  
     $ajax -> between2 = $_POST["between2"];
 	$ajax -> columnFilterValue = $_POST["columnFilterValue"] ?? "";
+	$ajax -> dateFilterColumn = $_POST["dateFilterColumn"] ?? "";
     $ajax -> loadAjaxTable();
 
 }

@@ -199,93 +199,188 @@ $(document).on("change", "#columnFilter", function () {
 });
 
 /*=============================================
+Detectar columnas de tipo fecha del módulo tabla
+=============================================*/
+
+var dateFilterColumns = [];
+var appliedDateFilterColumn = "";
+
+if ($("#contentModule").length) {
+  var dateFilterModule = JSON.parse($("#contentModule").val());
+
+  dateFilterColumns = (dateFilterModule.columns || []).filter(
+    function (column) {
+      return column.type_column === "date";
+    },
+  );
+}
+
+/*=============================================
 Filtrar por fechas
 =============================================*/
 
-$("#daterange-btn").daterangepicker(
-  {
-    locale: {
-      format: "DD-MM-YYYY",
-      separator: " - ",
-      applyLabel: "Aplicar",
-      cancelLabel: "Cancelar",
-      fromLabel: "Desde",
-      toLabel: "Hasta",
-      customRangeLabel: "Rango Personalizado",
-      daysOfWeek: ["Do", "Lu", "Ma", "Mi", "Ju", "Vi", "Sa"],
-      monthNames: [
-        "Enero",
-        "Febrero",
-        "Marzo",
-        "Abril",
-        "Mayo",
-        "Junio",
-        "Julio",
-        "Agosto",
-        "Septiembre",
-        "Octubre",
-        "Noviembre",
-        "Diciembre",
-      ],
-      firstDay: 1,
-    },
-    ranges: {
-      Hoy: [moment(), moment()],
-      Ayer: [moment().subtract(1, "days"), moment().subtract(1, "days")],
-      "Últimos 7 días": [moment().subtract(6, "days"), moment()],
-      "Últimos 30 días": [moment().subtract(29, "days"), moment()],
-      "Este Mes": [moment().startOf("month"), moment().endOf("month")],
-      "Último Mes": [
-        moment().subtract(1, "month").startOf("month"),
-        moment().subtract(1, "month").endOf("month"),
-      ],
-      "Este Año": [moment().startOf("year"), moment().endOf("year")],
-      "Último Año": [
-        moment().subtract(1, "year").startOf("year"),
-        moment().subtract(1, "year").endOf("year"),
-      ],
-    },
-    startDate: moment($("#between1").val()),
-    endDate: moment($("#between2").val()),
+$("#daterange-btn").daterangepicker({
+  showDropdowns: true,
+  locale: {
+    format: "DD-MM-YYYY",
+    separator: " - ",
+    applyLabel: "Aplicar",
+    cancelLabel: "Cancelar",
+    fromLabel: "Desde",
+    toLabel: "Hasta",
+    customRangeLabel: "Rango Personalizado",
+    daysOfWeek: ["Do", "Lu", "Ma", "Mi", "Ju", "Vi", "Sa"],
+    monthNames: [
+      "Enero",
+      "Febrero",
+      "Marzo",
+      "Abril",
+      "Mayo",
+      "Junio",
+      "Julio",
+      "Agosto",
+      "Septiembre",
+      "Octubre",
+      "Noviembre",
+      "Diciembre",
+    ],
+    firstDay: 1,
   },
-  function (start, end) {
-    var contentModule = $("#contentModule").val();
-    var orderBy = $("#orderByTable").val();
-    var orderMode = $("#orderModeTable").val();
-    var limit = $("#limitTable").val();
-    var page = 1;
-    var filter = "range";
-    var search = $("#searchTable").val();
-    var between1 = start.format("YYYY-MM-DD");
-    var between2 = end.format("YYYY-MM-DD");
 
-    /*=============================================
-		Actualizando el selector de fechas
-		=============================================*/
+  ranges: {
+    "Todas las fechas": [
+      moment("1970-01-01", "YYYY-MM-DD"),
+      moment("9999-12-31", "YYYY-MM-DD"),
+    ],
+    Hoy: [moment(), moment()],
+    Ayer: [moment().subtract(1, "days"), moment().subtract(1, "days")],
+    "Últimos 7 días": [moment().subtract(6, "days"), moment()],
+    "Últimos 30 días": [moment().subtract(29, "days"), moment()],
+    "Este Mes": [moment().startOf("month"), moment().endOf("month")],
+    "Último Mes": [
+      moment().subtract(1, "month").startOf("month"),
+      moment().subtract(1, "month").endOf("month"),
+    ],
+    "Este Año": [moment().startOf("year"), moment().endOf("year")],
+    "Último Año": [
+      moment().subtract(1, "year").startOf("year"),
+      moment().subtract(1, "year").endOf("year"),
+    ],
+  },
+  startDate: moment($("#between1").val()),
+  endDate: moment($("#between2").val()),
+});
+
+/*=============================================
+Aplicar filtro de fechas
+=============================================*/
+
+$("#daterange-btn").on("apply.daterangepicker", function (ev, picker) {
+  var start = picker.startDate;
+  var end = picker.endDate;
+
+  /*=============================================
+  Guardar columna de fecha aplicada
+  =============================================*/
+
+  appliedDateFilterColumn = $("#dateFilterColumn").val() || "";
+
+  var contentModule = $("#contentModule").val();
+  var orderBy = $("#orderByTable").val();
+  var orderMode = $("#orderModeTable").val();
+  var limit = $("#limitTable").val();
+  var page = 1;
+  var filter = "range";
+  var search = $("#searchTable").val();
+  var between1 = start.format("YYYY-MM-DD");
+  var between2 = end.format("YYYY-MM-DD");
+
+  /*=============================================
+    Actualizando el selector de fechas
+    =============================================*/
+
+  if (between1 === "1970-01-01" && between2 === "9999-12-31") {
+    $("#dateRangeText").hide();
+    $("#allDatesText").show();
+  } else {
+    $("#dateRangeText").show();
+    $("#allDatesText").hide();
 
     $("#startDate").html(start.format("DD-MM-YYYY"));
     $("#endDate").html(end.format("DD-MM-YYYY"));
+  }
 
-    /*=============================================
+  /*=============================================
 		Actualizando las fechas de los input ocultos
 		=============================================*/
 
-    $("#between1").val(between1);
-    $("#between2").val(between2);
+  $("#between1").val(between1);
+  $("#between2").val(between2);
 
-    loadAjaxTable(
-      contentModule,
-      orderBy,
-      orderMode,
-      limit,
-      page,
-      filter,
-      search,
-      between1,
-      between2,
-    );
-  },
-);
+  loadAjaxTable(
+    contentModule,
+    orderBy,
+    orderMode,
+    limit,
+    page,
+    filter,
+    search,
+    between1,
+    between2,
+  );
+});
+
+/*=============================================
+Agregar selector de columna para filtrar por fecha
+=============================================*/
+
+if (dateFilterColumns.length > 0) {
+  var dateRangePicker = $("#daterange-btn").data("daterangepicker");
+
+  if (dateRangePicker) {
+    var dateFilterPanel = $(`
+      <div class="border-top p-2" style="clear:both;">
+
+        <label for="dateFilterColumn" class="small mb-1">
+          Filtrar por fecha
+        </label>
+
+        <select id="dateFilterColumn"
+                class="form-select form-select-sm rounded">
+
+          <option value="">
+            Fecha de creación
+          </option>
+
+        </select>
+
+      </div>
+    `);
+
+    dateFilterColumns.forEach(function (column) {
+      dateFilterPanel
+        .find("#dateFilterColumn")
+        .append(
+          $("<option>").val(column.title_column).text(column.alias_column),
+        );
+    });
+
+    dateRangePicker.container.append(dateFilterPanel);
+  }
+}
+
+/*=============================================
+Restaurar filtro de fechas aplicado
+=============================================*/
+
+$("#daterange-btn").on("show.daterangepicker", function (ev, picker) {
+  $("#dateFilterColumn").val(appliedDateFilterColumn);
+
+  picker.setStartDate(moment($("#between1").val()));
+  picker.setEndDate(moment($("#between2").val()));
+
+  picker.updateView();
+});
 
 /*=============================================
 Cargar tabla con Ajax
@@ -322,6 +417,12 @@ function loadAjaxTable(
   =============================================*/
 
   data.append("columnFilterValue", $("#columnFilter").val() || "");
+
+  /*=============================================
+  Enviar columna aplicada para el filtro de fechas
+  =============================================*/
+
+  data.append("dateFilterColumn", appliedDateFilterColumn);
 
   $.ajax({
     url: "/ajax/dynamic-tables.ajax.php",

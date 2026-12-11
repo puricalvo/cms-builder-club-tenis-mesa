@@ -175,9 +175,16 @@ Cargamos el módulo tabla
 								<i class="far fa-calendar-alt me-1"></i>
 
 								<small>
-									<span id="startDate"><?php echo date("d-m-Y", 0) ?></span>
-									-
-									<span id="endDate"><?php echo date("d-m-Y") ?></span>
+									<span id="dateRangeText">
+										<span id="startDate"><?php echo date("d-m-Y", 0) ?></span>
+										-
+										<span id="endDate"><?php echo date("d-m-Y") ?></span>
+									</span>
+
+									<span id="allDatesText" style="display:none">
+										Todas las fechas
+									</span>
+
 									<i class="fas fa-caret-down ms-1"></i>
 								</small>
 
@@ -687,7 +694,7 @@ Cargamos el módulo tabla
 
 	        		<small>Mostrando
 	        			<span id="startItems">1</span> a 
-	        			<span id="endItems"><?php echo $limit ?></span> de
+						<span id="endItems"><?php echo count($table) ?></span> de
 	        			<span id="totalItems"><?php echo $totalData ?></span>
 	        		</small>
 	        		

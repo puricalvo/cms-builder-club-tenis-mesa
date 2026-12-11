@@ -300,6 +300,7 @@ class FilesController{
 		$htmlList = "";
 		$htmlGrid = "";
 		$load = array();
+		$totalPages = 0;
 
 		if(count(json_decode($this->arrayFolders)) == 5){
 			
@@ -338,6 +339,20 @@ class FilesController{
 			if($loadFolders->status == 200){
 
 				$load = $loadFolders->results;
+
+				/*=============================================
+				Calcular total de páginas según los filtros
+				=============================================*/
+
+				$urlTotal = explode("&startAt=", $url)[0]."&select=id_file";
+
+				$totalResults = CurlController::request($urlTotal,$method,$fields);
+
+				if($totalResults->status == 200){
+
+					$totalPages = ceil($totalResults->total / $this->endAt);
+
+				}
 
 			}
 
@@ -380,6 +395,20 @@ class FilesController{
 				if($loadFolders->status == 200){
 
 					$load = array_merge($load, $loadFolders->results);
+
+					/*=============================================
+					Calcular total de páginas por servidor
+					=============================================*/
+
+					$urlTotal = explode("&startAt=", $url)[0]."&select=id_file";
+
+					$totalResults = CurlController::request($urlTotal,$method,$fields);
+
+					if($totalResults->status == 200){
+
+						$totalPages = max($totalPages, ceil($totalResults->total / $this->endAt));
+
+					}
 
 				}
 
@@ -512,33 +541,34 @@ class FilesController{
 					$response = array(
 
 						"htmlList" => $htmlList,
-						"htmlGrid" => $htmlGrid
+						"htmlGrid" => $htmlGrid,
+						"totalPages" => $totalPages
 
 					);
 
 					echo json_encode($response);
 
 				}
-			}
+							}
 
-		}else{
+						}else{
 
-			$response = array(
+							$response = array(
 
-				"htmlList" => $htmlList,
-				"htmlGrid" => $htmlGrid
+								"htmlList" => $htmlList,
+								"htmlGrid" => $htmlGrid,
+								"totalPages" => $totalPages
 
-			);
+							);
 
-			echo json_encode($response);
+							echo json_encode($response);
 
-		}
+						}
 
-	}
+					}
 
 
-}
-
+				}
 /*=============================================
 Subir Archivos a los Servidores
 =============================================*/

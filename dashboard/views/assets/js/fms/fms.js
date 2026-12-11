@@ -994,7 +994,7 @@ $(window).on("scroll", function () {
       var nextPage = Number($("#currentPage").val()) + 1;
 
       if (Number($("#totalPages").val()) == nextPage) {
-        $("#btnControl").html("");
+        $("#btnControl").removeClass("d-flex").addClass("d-none");
         $("#scrollControl").html("");
       }
 
@@ -1008,7 +1008,7 @@ $(window).on("scroll", function () {
 
       loadFiles(search, sortBy, filterBy, folders, startAt, 15);
     } else {
-      $("#btnControl").html("");
+      $("#btnControl").removeClass("d-flex").addClass("d-none");
       $("#scrollControl").html("");
     }
   }
@@ -1023,7 +1023,7 @@ $(document).on("click", "#btnControl", function () {
     var nextPage = Number($("#currentPage").val()) + 1;
 
     if (Number($("#totalPages").val()) == nextPage) {
-      $("#btnControl").html("");
+      $("#btnControl").removeClass("d-flex").addClass("d-none");
       $("#scrollControl").html("");
     }
 
@@ -1037,7 +1037,7 @@ $(document).on("click", "#btnControl", function () {
 
     loadFiles(search, sortBy, filterBy, folders, startAt, 15);
   } else {
-    $("#btnControl").html("");
+    $("#btnControl").removeClass("d-flex").addClass("d-none");
     $("#scrollControl").html("");
   }
 });
@@ -1088,6 +1088,28 @@ function loadFiles(search, sortBy, filterBy, folders, startAt, endAt) {
         cache: false,
         processData: false,
         success: function (response) {
+          /*=============================================
+          Actualizar paginación de archivos
+          =============================================*/
+
+          $("#totalPages").val(JSON.parse(response).totalPages);
+
+          if (startAt == 0) {
+            $("#currentPage").val(1);
+          }
+
+          /*=============================================
+          Mostrar u ocultar botón de cargar más archivos
+          =============================================*/
+
+          if (
+            Number($("#currentPage").val()) < Number($("#totalPages").val())
+          ) {
+            $("#btnControl").removeClass("d-none").addClass("d-flex");
+          } else {
+            $("#btnControl").removeClass("d-flex").addClass("d-none");
+          }
+
           if (startAt == 0) {
             /*=============================================
 						Limpiar la lista y la cuadrícula

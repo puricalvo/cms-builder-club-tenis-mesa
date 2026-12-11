@@ -60,9 +60,9 @@ class GetController{
 	Peticiones GET para el buscador sin relaciones
 	=============================================*/
 
-	static public function getDataSearch($table, $select, $linkTo, $search,$orderBy,$orderMode,$startAt,$endAt,$columnFilter = null,$columnFilterValue = null){
+	static public function getDataSearch($table, $select, $linkTo, $search,$orderBy,$orderMode,$startAt,$endAt,$columnFilter = null,$columnFilterValue = null,$dateFilterColumn = null,$dateFilterStart = null,$dateFilterEnd = null){
 
-		$response = GetModel::getDataSearch($table, $select, $linkTo, $search,$orderBy,$orderMode,$startAt,$endAt,$columnFilter,$columnFilterValue);
+		$response = GetModel::getDataSearch($table, $select, $linkTo, $search,$orderBy,$orderMode,$startAt,$endAt,$columnFilter,$columnFilterValue,$dateFilterColumn,$dateFilterStart,$dateFilterEnd);
 
 		$return = new GetController();
 		$return -> fncResponse($response);

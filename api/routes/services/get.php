@@ -12,6 +12,9 @@ $filterTo = $_GET["filterTo"] ?? null;
 $inTo = $_GET["inTo"] ?? null;
 $columnFilter = $_GET["columnFilter"] ?? null;
 $columnFilterValue = $_GET["columnFilterValue"] ?? null;
+$dateFilterColumn = $_GET["dateFilterColumn"] ?? null;
+$dateFilterStart = $_GET["dateFilterStart"] ?? null;
+$dateFilterEnd = $_GET["dateFilterEnd"] ?? null;
 
 $response = new GetController();
 
@@ -45,7 +48,7 @@ Peticiones GET para el buscador sin relaciones
 
 }else if(!isset($_GET["rel"]) && !isset($_GET["type"]) && isset($_GET["linkTo"]) && isset($_GET["search"])){
 
-	$response -> getDataSearch($table, $select,$_GET["linkTo"],$_GET["search"],$orderBy,$orderMode,$startAt,$endAt,$columnFilter,$columnFilterValue);
+	$response -> getDataSearch($table, $select,$_GET["linkTo"],$_GET["search"],$orderBy,$orderMode,$startAt,$endAt,$columnFilter,$columnFilterValue,$dateFilterColumn,$dateFilterStart,$dateFilterEnd);
 
 /*=============================================
 Peticiones GET para el buscador con relaciones
