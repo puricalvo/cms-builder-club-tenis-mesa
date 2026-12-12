@@ -2,6 +2,7 @@
 import Layout from "../../layouts/Layout.astro";
 import { getTable } from "../../services/pages";
 import { decode } from "../../services/utils";
+import MatchModal from "../../components/MatchModal.astro";
 
 import "../../styles/calendario.css";
 
@@ -90,7 +91,7 @@ const eventos: Evento[] = registros
 
     return {
       title,
-      description: decode(registro.description_calendario ?? ""),
+      description: decode(registro.description_calendario ?? "").trim(),
       date: String(registro.date_calendario ?? "").slice(0, 10),
       time: String(registro.time_calendario ?? "").slice(0, 5),
       type,
@@ -328,23 +329,41 @@ const formatDate = (date: string) => {
                             </span>
                           )}
 
-                          <div class="calendar-event-meta">
+                                                    <div class="calendar-event-meta">
+
                             <p>📅 {formatDate(evento.date)}</p>
 
                             {evento.time && <p>🕒 {evento.time} h</p>}
 
                             {evento.location && <p>📍 {evento.location}</p>}
 
-                            {evento.status && (
-                              <p>
-                                Estado:{" "}
-                                <span class={`calendar-event-status ${evento.status.trim().toLowerCase()}`}>
-                                  {evento.status}
-                                </span>
-                              </p>
-                            )}
-                          </div>
+                            <!-- Estado y más información -->
+                            <div class="calendar-event-actions">
 
+                              {evento.status && (
+                                <p>
+                                  Estado:{" "}
+                                  <span class={`calendar-event-status ${evento.status.trim().toLowerCase()}`}>
+                                    {evento.status}
+                                  </span>
+                                </p>
+                              )}
+
+                              {evento.type.trim().toLowerCase() === "partido" &&
+                                evento.description.trim() !== "" && (
+                                  <button
+                                    type="button"
+                                    class="match-info-btn"
+                                    data-match={JSON.stringify(evento)}
+                                    aria-haspopup="dialog"
+                                  >
+                                    Más información
+                                  </button>
+                              )}
+
+                            </div>
+
+                          </div>
                         </article>
                       ))}
 
@@ -367,6 +386,10 @@ const formatDate = (date: string) => {
 
     </div>
   </section>
+
+   <!-- Modal de información del partido -->
+  <MatchModal />
+
 </Layout>
 
 <script>
@@ -508,6 +531,14 @@ const filterEventsByDate = (selectedDate: string) => {
 
     addDetail("🕒", evento.time ? `${evento.time} h` : "");
     addDetail("📍", evento.location);
+
+        /*=============================================
+        Contenedor del estado y más información
+        =============================================*/
+
+    const actions = document.createElement("div");
+    actions.className = "calendar-event-actions";
+
     if (evento.status) {
         const statusRow = document.createElement("p");
         statusRow.textContent = "Estado: ";
@@ -517,15 +548,35 @@ const filterEventsByDate = (selectedDate: string) => {
         statusBadge.textContent = evento.status;
 
         statusRow.appendChild(statusBadge);
-        meta.appendChild(statusRow);
+        actions.appendChild(statusRow);
     }
 
     if (evento.category) {
       article.appendChild(category);
     }
 
-    article.append(type);
+        article.append(type);
     article.append(title, meta);
+
+    /*=============================================
+    Mostrar botón de información adicional
+    =============================================*/
+
+    if (esPartido && evento.description.trim() !== "") {
+
+      const infoButton = document.createElement("button");
+
+      infoButton.type = "button";
+      infoButton.className = "match-info-btn";
+      infoButton.textContent = "Más información";
+      infoButton.dataset.match = JSON.stringify(evento);
+      infoButton.setAttribute("aria-haspopup", "dialog");
+
+      actions.appendChild(infoButton);
+
+    }
+
+    meta.appendChild(actions);
     eventsContainer.appendChild(article);
   });
 };

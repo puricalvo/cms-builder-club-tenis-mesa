@@ -1,0 +1,246 @@
+---
+import "../styles/match-modal.css";
+---
+
+<!-- Modal de información del partido -->
+<dialog id="match-modal" class="match-modal" aria-labelledby="match-modal-title">
+
+  <div class="match-modal-content">
+
+    <!-- Cabecera del modal -->
+    <div class="match-modal-header">
+
+      <h2 id="match-modal-title">
+        Información del partido
+      </h2>
+
+      <button
+        type="button"
+        class="match-modal-close"
+        aria-label="Cerrar información del partido"
+      >
+        ×
+      </button>
+
+    </div>
+
+    <!-- Categoría del partido -->
+    <div id="match-modal-category" class="match-modal-category"></div>
+
+    <!-- Equipos del partido -->
+    <div class="match-modal-teams">
+
+      <div class="match-modal-team">
+        <strong id="match-modal-local"></strong>
+        <small>LOCAL</small>
+      </div>
+
+      <div class="match-modal-vs">
+        <strong id="match-modal-score">VS</strong>
+      </div>
+
+      <div class="match-modal-team">
+        <strong id="match-modal-visitor"></strong>
+        <small>VISITANTE</small>
+      </div>
+
+    </div>
+
+    <!-- Datos del partido -->
+    <div class="match-modal-meta">
+
+      <p id="match-modal-date"></p>
+      <p id="match-modal-time"></p>
+      <p id="match-modal-location"></p>
+      <p id="match-modal-status"></p>
+      <p id="match-modal-result" hidden></p>
+
+    </div>
+
+    <!-- Descripción del partido -->
+    <div class="match-modal-description">
+
+      <h3>Información adicional</h3>
+
+      <p id="match-modal-description"></p>
+
+    </div>
+
+    <!-- Pie del modal -->
+    <div class="match-modal-footer">
+
+      <button type="button" class="match-modal-close-btn">
+        Cerrar
+      </button>
+
+    </div>
+
+  </div>
+
+</dialog>
+
+<script>
+
+  /*=============================================
+  Recuperar modal de información del partido
+  =============================================*/
+
+  const matchModal =
+    document.querySelector<HTMLDialogElement>("#match-modal");
+
+  /*=============================================
+  Cerrar modal de información del partido
+  =============================================*/
+
+  matchModal
+    ?.querySelectorAll<HTMLButtonElement>(
+      ".match-modal-close, .match-modal-close-btn"
+    )
+    .forEach((button) => {
+      button.addEventListener("click", () => {
+        matchModal.close();
+      });
+    });
+
+      /*=============================================
+        Abrir modal de información del partido
+        =============================================*/
+
+        document.addEventListener("click", (event) => {
+
+            if (!(event.target instanceof Element)) return;
+
+            const button = event.target.closest<HTMLButtonElement>(
+            ".match-info-btn"
+            );
+
+            if (!button || !matchModal) return;
+
+            const matchData = button.dataset.match;
+
+            if (!matchData) return;
+
+            try {
+
+                  const partido = JSON.parse(matchData);
+
+            /*=============================================
+            Rellenar datos del partido
+            =============================================*/
+
+            const setDetail = (id: string, value: string) => {
+                const element = document.getElementById(id);
+
+                if (!element) return;
+
+                element.textContent = value;
+                element.hidden = !value.trim();
+            };
+
+            /*=============================================
+            Formatear fecha del partido
+            =============================================*/
+
+            const formatDate = (date: string) => {
+
+                if (!date) return "";
+
+                const [year, month, day] = date.split("-").map(Number);
+
+                return new Intl.DateTimeFormat("es-ES", {
+                day: "numeric",
+                month: "long",
+                year: "numeric"
+                }).format(new Date(year, month - 1, day));
+
+            };
+
+            /*=============================================
+            Mostrar información del partido
+            =============================================*/
+
+            setDetail("match-modal-category", partido.category ?? "");
+            setDetail("match-modal-local", partido.equipoLocal ?? "");
+            setDetail("match-modal-visitor", partido.equipoVisitante ?? "");
+
+            /*=============================================
+            Mostrar marcador del partido
+            =============================================*/
+
+            const esFinalizado =
+              partido.status?.trim().toLowerCase() === "finalizado";
+
+            const tieneResultado =
+              partido.scoreHome != null &&
+              partido.scoreAway != null &&
+              String(partido.scoreHome).trim() !== "" &&
+              String(partido.scoreAway).trim() !== "";
+
+            setDetail(
+              "match-modal-score",
+              esFinalizado && tieneResultado
+                ? `${partido.scoreHome} - ${partido.scoreAway}`
+                : "VS"
+            );
+
+            setDetail(
+                "match-modal-date",
+                partido.date ? `📅 ${formatDate(partido.date)}` : ""
+            );
+
+            setDetail(
+                "match-modal-time",
+                partido.time ? `🕒 ${partido.time} h` : ""
+            );
+
+            setDetail(
+                "match-modal-location",
+                partido.location ? `📍 ${partido.location}` : ""
+            );
+
+                  /*=============================================
+                    Mostrar estado del partido
+                    =============================================*/
+
+                    const statusRow = document.getElementById("match-modal-status");
+
+                    if (statusRow) {
+
+                        statusRow.replaceChildren();
+                        statusRow.hidden = !partido.status?.trim();
+
+                        if (!statusRow.hidden) {
+
+                        statusRow.textContent = "Estado: ";
+
+                        const statusBadge = document.createElement("span");
+
+                        statusBadge.className =
+                          `match-modal-status ${partido.status.trim().toLowerCase()}`;
+
+                        statusBadge.textContent = partido.status;
+
+                        statusRow.appendChild(statusBadge);
+
+                        }
+
+                    }
+
+            setDetail(
+                "match-modal-description",
+                partido.description ?? ""
+            );
+
+            if (!matchModal.open) {
+                matchModal.showModal();
+            }
+
+            } catch (error) {
+
+            console.error("Error al recuperar los datos del partido:", error);
+
+            }
+
+        });
+
+</script>

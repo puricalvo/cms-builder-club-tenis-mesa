@@ -2,6 +2,7 @@
 import Layout from "../../layouts/Layout.astro";
 import { getTable } from "../../services/pages";
 import { decode } from "../../services/utils";
+import MatchModal from "../../components/MatchModal.astro";
 
 import "../../styles/resultados.css";
 
@@ -51,6 +52,8 @@ const resultados = registros
     category: decode(registro.category_calendario ?? ""),
     opponent: decode(registro.opponent_calendario ?? ""),
     location: decode(registro.location_calendario ?? ""),
+    description: decode(registro.description_calendario ?? "").trim(),
+    time: String(registro.time_calendario ?? "").slice(0, 5),
     homeAway: decode(registro.home_away_calendario ?? ""),
     type: decode(registro.type_calendario ?? ""),
     status: decode(registro.status_calendario ?? ""),
@@ -182,9 +185,28 @@ const categorias = [...new Set<string>(
                         </div>
                     </div>
 
-                    <p class="result-location">
-                        📍 {partido.location}
-                    </p>
+                    <div class="result-actions">
+
+                        <p class="result-location">
+                            📍 {partido.location}
+                        </p>
+
+                        {partido.description.trim() !== "" && (
+                            <button
+                                type="button"
+                                class="match-info-btn"
+                                data-match={JSON.stringify({
+                                    ...partido,
+                                    equipoLocal,
+                                    equipoVisitante
+                                })}
+                                aria-haspopup="dialog"
+                            >
+                                Más información
+                            </button>
+                        )}
+
+                    </div>
 
                     </article>
                 );
@@ -217,6 +239,10 @@ const categorias = [...new Set<string>(
 
     </div>
   </section>
+
+  <!-- Modal de información del partido -->
+  <MatchModal />
+
 </Layout>
 
 <script>

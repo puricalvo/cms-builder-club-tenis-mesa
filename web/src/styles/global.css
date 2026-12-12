@@ -572,6 +572,31 @@ img {
   font-size: 11px;
 }
 
+/* Pie de las tarjetas de partidos */
+
+.match-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+  min-height: 53px;
+}
+
+.match-card-footer .match-location {
+  margin-top: 0;
+  border-top: 0;
+  padding-top: 0;
+  min-width: 0;
+}
+
+.match-card-footer .match-info-btn {
+  flex-shrink: 0;
+  margin: 0;
+}
+
 /* =========================================
    NEWS
 ========================================= */
@@ -1051,5 +1076,12 @@ body > main:has(> .hero) {
     stroke: var(--yellow);
     stroke-width: 1.5px;
     vector-effect: non-scaling-stroke;
+  }
+}
+
+/* Igualar altura de los equipos en móviles */
+@media (max-width: 480px) {
+  .match-card .match-teams {
+    min-height: 70px;
   }
 }

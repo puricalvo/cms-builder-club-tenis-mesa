@@ -1,5 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import MatchModal from "../components/MatchModal.astro";
 
 import { getTable } from "../services/pages";
 import { decode } from "../services/utils";
@@ -132,6 +133,7 @@ const matches = calendariosCMS
     away: decode(registro.opponent_calendario ?? ""),
     homeAway: decode(registro.home_away_calendario ?? ""),
     location: decode(registro.location_calendario ?? ""),
+    description: decode(registro.description_calendario ?? "").trim(),
     type: decode(registro.type_calendario ?? ""),
     status: decode(registro.status_calendario ?? "")
   }))
@@ -164,6 +166,7 @@ const matches = calendariosCMS
     ...match,
     home: esVisitante ? match.away : clubName,
     away: esVisitante ? clubName : match.away,
+    originalDate: match.date,
     date: `${match.date.split("-").reverse().join("/")} · ${match.time}`
   };
 });
@@ -288,8 +291,32 @@ const matches = calendariosCMS
 
             </div>
 
-            <div class="match-location">
-              📍 {match.location}
+            <div class="match-card-footer">
+
+              <div class="match-location">
+                📍 {match.location}
+              </div>
+
+              {match.description !== "" && (
+                <button
+                  type="button"
+                  class="match-info-btn"
+                  data-match={JSON.stringify({
+                    category: match.league,
+                    equipoLocal: match.home,
+                    equipoVisitante: match.away,
+                    date: match.originalDate,
+                    time: match.time,
+                    location: match.location,
+                    status: match.status,
+                    description: match.description
+                  })}
+                  aria-haspopup="dialog"
+                >
+                  Más información
+                </button>
+              )}
+
             </div>
 
           </article>
@@ -399,5 +426,9 @@ const matches = calendariosCMS
     </div>
 
   </section>
+
+  <!-- MODAL DE INFORMACIÓN DEL PARTIDO -->
+
+  <MatchModal />
 
 </Layout>
