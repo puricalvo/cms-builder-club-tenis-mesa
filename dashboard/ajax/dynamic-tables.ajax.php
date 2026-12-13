@@ -4,6 +4,16 @@ require_once "../config/env.php";
 require_once "../controllers/curl.controller.php";
 require_once "../controllers/template.controller.php";
 
+/*=============================================
+Iniciar variables de sesión
+=============================================*/
+
+if(session_status() === PHP_SESSION_NONE){
+	session_start();
+}
+
+
+
 class DynamicTablesController{
 
 	/*=============================================
@@ -59,6 +69,7 @@ class DynamicTablesController{
 	public $between2;
 	public $columnFilterValue;
 	public $dateFilterColumn;
+	public $saveDateFilter;
 
 	public function loadAjaxTable(){
 
@@ -75,6 +86,8 @@ class DynamicTablesController{
 		$filterColumn = null;
 		$filterValue = "";
 		$dateColumn = "date_created_".$module->suffix_module;
+		$validDateFilterModule = false;
+		$validDateFilterColumn = $this->dateFilterColumn === "";
 
 		/*=============================================
 		Comprobar filtros activos
@@ -83,7 +96,7 @@ class DynamicTablesController{
 		$hasColumnFilter = is_string($this->columnFilterValue) && $this->columnFilterValue !== "";
 		$hasDateFilter = is_string($this->dateFilterColumn) && $this->dateFilterColumn !== "";
 
-		if($hasColumnFilter || $hasDateFilter){
+		if($hasColumnFilter || $hasDateFilter || $this->saveDateFilter){
 
 			$url = "modules?linkTo=id_module&equalTo=".(int)$module->id_module;
 			$method = "GET";
@@ -106,6 +119,8 @@ class DynamicTablesController{
 				$originalModule->title_module === $module->title_module &&
 				$originalModule->suffix_module === $module->suffix_module){
 
+				$validDateFilterModule = true;
+
 					$url = "columns?linkTo=id_module_column&equalTo=".(int)$originalModule->id_module;
 
 					$originalColumns = CurlController::request($url,$method,$fields);
@@ -127,6 +142,7 @@ class DynamicTablesController{
 							$column->type_column === "date"){
 
 								$dateColumn = $column->title_column;
+								$validDateFilterColumn = true;
 
 							}
 
@@ -162,6 +178,97 @@ class DynamicTablesController{
 				}
 
 			}
+
+		}
+
+		/*=============================================
+		Validar intervalo de fechas seleccionado
+		=============================================*/
+
+		$validDateFilterRange = false;
+
+		if(is_string($this->between1) &&
+		is_string($this->between2) &&
+		preg_match('/^\d{4}-\d{2}-\d{2}$/D', $this->between1) &&
+		preg_match('/^\d{4}-\d{2}-\d{2}$/D', $this->between2)){
+
+			$startDate = explode("-", $this->between1);
+			$endDate = explode("-", $this->between2);
+
+			if(checkdate((int)$startDate[1], (int)$startDate[2], (int)$startDate[0]) &&
+			checkdate((int)$endDate[1], (int)$endDate[2], (int)$endDate[0]) &&
+			$this->between1 <= $this->between2){
+
+				$validDateFilterRange = true;
+
+			}
+
+		}
+
+		/*=============================================
+		Validar permisos del administrador
+		=============================================*/
+
+		$validDateFilterPermission = false;
+
+		if($this->saveDateFilter &&
+		$validDateFilterModule &&
+		$validDateFilterColumn &&
+		$validDateFilterRange &&
+		isset($_SESSION["admin"])){
+
+			$url = "pages?linkTo=id_page&equalTo=".(int)$originalModule->id_page_module;
+			$method = "GET";
+			$fields = array();
+
+			$originalPage = CurlController::request($url,$method,$fields);
+
+			if(($originalPage->status ?? null) == 200 &&
+			!empty($originalPage->results[0])){
+
+				$originalPage = $originalPage->results[0];
+
+				$adminRole = $_SESSION["admin"]->rol_admin ?? "";
+				$adminPermissions = json_decode(
+					urldecode($_SESSION["admin"]->permissions_admin ?? ""),
+					true
+				);
+
+				if($adminRole === "superadmin" ||
+				$adminRole === "admin" ||
+				($adminRole === "editor" &&
+				($adminPermissions[$originalPage->url_page] ?? "") === "on")){
+
+					$validDateFilterPermission = true;
+
+				}
+
+			}
+
+		}
+
+		/*=============================================
+		Guardar filtro de fechas en la sesión
+		=============================================*/
+
+		if($validDateFilterPermission &&
+		session_status() === PHP_SESSION_ACTIVE){
+
+			$_SESSION["dateFilters"][$originalModule->title_module] = array(
+				"between1" => $this->between1,
+				"between2" => $this->between2,
+				"dateFilterColumn" => $this->dateFilterColumn
+			);
+
+		}
+
+		/*=============================================
+		Guardar y liberar la sesión PHP
+		=============================================*/
+
+		if(session_status() === PHP_SESSION_ACTIVE){
+
+			session_write_close();
 
 		}
 
@@ -657,6 +764,7 @@ if(isset($_POST["contentModule"])){
     $ajax -> between2 = $_POST["between2"];
 	$ajax -> columnFilterValue = $_POST["columnFilterValue"] ?? "";
 	$ajax -> dateFilterColumn = $_POST["dateFilterColumn"] ?? "";
+	$ajax -> saveDateFilter = ($_POST["saveDateFilter"] ?? "0") === "1";
     $ajax -> loadAjaxTable();
 
 }

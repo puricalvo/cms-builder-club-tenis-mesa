@@ -58,12 +58,114 @@ if(!empty($filterConfig) && ($filterConfig["filter"] ?? false) === true){
 }
 
 /*=============================================
+Inicializar filtro de fechas
+=============================================*/
+
+$dateFilterStart = date("Y-m-d", 0);
+$dateFilterEnd = date("Y-m-d");
+$dateFilterColumn = "";
+$dateColumn = "date_created_".$module->suffix_module;
+$hasSavedDateFilter = false;
+
+$savedDateFilter = $_SESSION["dateFilters"][$module->title_module] ?? null;
+
+/*=============================================
+Validar intervalo de fechas recuperado
+=============================================*/
+
+$validSavedDateRange = false;
+
+if(is_array($savedDateFilter)){
+
+    $savedStart = $savedDateFilter["between1"] ?? "";
+    $savedEnd = $savedDateFilter["between2"] ?? "";
+
+    if(is_string($savedStart) &&
+    is_string($savedEnd) &&
+    preg_match('/^\d{4}-\d{2}-\d{2}$/D', $savedStart) &&
+    preg_match('/^\d{4}-\d{2}-\d{2}$/D', $savedEnd)){
+
+        $startDate = explode("-", $savedStart);
+        $endDate = explode("-", $savedEnd);
+
+        if(checkdate((int)$startDate[1], (int)$startDate[2], (int)$startDate[0]) &&
+        checkdate((int)$endDate[1], (int)$endDate[2], (int)$endDate[0]) &&
+        $savedStart <= $savedEnd){
+
+            $validSavedDateRange = true;
+
+        }
+
+    }
+
+}
+
+/*=============================================
+Validar columna de fecha recuperada
+=============================================*/
+
+$validSavedDateColumn = false;
+
+if($validSavedDateRange){
+
+    $savedColumn = $savedDateFilter["dateFilterColumn"] ?? null;
+
+    if($savedColumn === ""){
+
+        $validSavedDateColumn = true;
+
+    }else if(is_string($savedColumn)){
+
+        foreach($module->columns as $column){
+
+            if($column->title_column === $savedColumn &&
+            $column->type_column === "date"){
+
+                $validSavedDateColumn = true;
+                $dateFilterColumn = $column->title_column;
+                $dateColumn = $column->title_column;
+
+                break;
+
+            }
+
+        }
+
+    }
+
+}
+
+/*=============================================
+Aplicar filtro de fechas recuperado
+=============================================*/
+
+if($validSavedDateRange && $validSavedDateColumn){
+
+    $dateFilterStart = $savedStart;
+    $dateFilterEnd = $savedEnd;
+    $hasSavedDateFilter = true;
+
+}
+
+/*=============================================
+Preparar parámetros del filtro de fechas para la API
+=============================================*/
+
+$dateFilterQuery = "";
+
+if($hasSavedDateFilter){
+
+    $dateFilterQuery = "&linkTo=".rawurlencode($dateColumn)."&between1=".rawurlencode($dateFilterStart)."&between2=".rawurlencode($dateFilterEnd);
+
+}
+
+/*=============================================
 Traemos contenido de la tabla
 =============================================*/
 $limit = 10;
 $totalPages = 0;
 $totalData = 0;
-$url = $module->title_module."?orderBy=id_".$module->suffix_module."&orderMode=DESC&startAt=0&endAt=".$limit;
+$url = $module->title_module."?orderBy=id_".$module->suffix_module."&orderMode=DESC&startAt=0&endAt=".$limit.$dateFilterQuery;
 $method = "GET";
 $fields = array();
 
@@ -77,7 +179,7 @@ if($table->status == 200){
 	Traemos contenido total de la tabla
 	=============================================*/
 	
-	$url = $module->title_module."?select=id_".$module->suffix_module;
+	$url = $module->title_module."?select=id_".$module->suffix_module.$dateFilterQuery;
 	$totalData = CurlController::request($url,$method,$fields)->total;
 	$totalPages = ceil($totalData/$limit);
 
@@ -175,13 +277,13 @@ Cargamos el módulo tabla
 								<i class="far fa-calendar-alt me-1"></i>
 
 								<small>
-									<span id="dateRangeText">
-										<span id="startDate"><?php echo date("d-m-Y", 0) ?></span>
+									<span id="dateRangeText" style="<?php echo ($dateFilterStart === "1970-01-01" && $dateFilterEnd === "9999-12-31") ? "display:none" : "" ?>">
+										<span id="startDate"><?php echo date("d-m-Y", strtotime($dateFilterStart)) ?></span>
 										-
-										<span id="endDate"><?php echo date("d-m-Y") ?></span>
+										<span id="endDate"><?php echo date("d-m-Y", strtotime($dateFilterEnd)) ?></span>
 									</span>
 
-									<span id="allDatesText" style="display:none">
+									<span id="allDatesText" style="<?php echo ($dateFilterStart === "1970-01-01" && $dateFilterEnd === "9999-12-31") ? "" : "display:none" ?>">
 										Todas las fechas
 									</span>
 
@@ -286,8 +388,9 @@ Cargamos el módulo tabla
 		    <input type="hidden" id="limitTable" value="<?php echo $limit ?>">
 		    <input type="hidden" id="rolAdmin" value="<?php echo $_SESSION["admin"]->rol_admin ?>">
 		    <input type="hidden" id="searchTable" value="">
-		    <input type="hidden" id="between1" value="<?php echo date("Y-m-d", 0) ?>">
-		    <input type="hidden" id="between2" value="<?php echo date("Y-m-d") ?>">
+		    <input type="hidden" id="between1" value="<?php echo $dateFilterStart ?>">
+			<input type="hidden" id="between2" value="<?php echo $dateFilterEnd ?>">
+			<input type="hidden" id="savedDateFilterColumn" value="<?php echo htmlspecialchars($dateFilterColumn, ENT_QUOTES, 'UTF-8') ?>">
 		    <input type="hidden" id="checkItems" value="" table="<?php echo $module->title_module ?>" suffix="<?php echo $module->suffix_module ?>">
 
 			<!--=========================================
@@ -366,6 +469,8 @@ Cargamos el módulo tabla
 			<!--=========================================
 	        Bloque de tabla
 	        ===========================================-->	
+
+			<div id="tableRecords">
 
 	        <div class="table-responsive">
 	        	
@@ -678,7 +783,6 @@ Cargamos el módulo tabla
 	        	</table>
 	        </div>	
 
-	        <?php if (!empty($table)): ?>
 
 	        <!--=========================================
 	        Bloque final
@@ -690,7 +794,7 @@ Cargamos el módulo tabla
 	        	Visualización de registros
 	        	===========================================-->	
 
-	        	<div class="mb-3 blockFooter" id="cont-filters">
+	        <div class="mb-3 blockFooter" id="cont-filters" style="<?php echo empty($table) ? 'display:none' : '' ?>">
 
 	        		<small>Mostrando
 	        			<span id="startItems">1</span> a 
@@ -698,22 +802,22 @@ Cargamos el módulo tabla
 	        			<span id="totalItems"><?php echo $totalData ?></span>
 	        		</small>
 	        		
-	        	</div>
+	        </div>
 
 	        	<!--=========================================
 	        	Paginación
 	        	===========================================-->	
 
-	        	<div class="mb-3 blockFooter" id="cont-pagination">
+	        <div class="mb-3 blockFooter" id="cont-pagination" style="<?php echo empty($table) ? 'display:none' : '' ?>">
 
 		        	<ul id="pagination" class="pagination pagination-sm rounded" totalPages="<?php echo $totalPages ?>">
 		        	</ul>
 
-		        </div>
+		    </div>
 	        	
 	        </div>
 
-	        <?php endif ?>
+			</div><!-- Fin de tableRecords -->
 
 		</div>
 

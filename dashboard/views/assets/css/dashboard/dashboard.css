@@ -85,3 +85,12 @@ Interfaz Dashboard
 }
 
 
+/*=============================================
+Destacar el día actual en el calendario
+=============================================*/
+
+.daterangepicker td.today {
+  box-shadow: inset 0 0 0 2px #e0a800;
+  font-weight: bold;
+  border-radius: 4px;
+}

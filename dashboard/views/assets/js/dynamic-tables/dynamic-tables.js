@@ -203,7 +203,7 @@ Detectar columnas de tipo fecha del módulo tabla
 =============================================*/
 
 var dateFilterColumns = [];
-var appliedDateFilterColumn = "";
+var appliedDateFilterColumn = $("#savedDateFilterColumn").val() || "";
 
 if ($("#contentModule").length) {
   var dateFilterModule = JSON.parse($("#contentModule").val());
@@ -380,6 +380,20 @@ $("#daterange-btn").on("show.daterangepicker", function (ev, picker) {
   picker.setEndDate(moment($("#between2").val()));
 
   picker.updateView();
+
+  /*=============================================
+  Situar los calendarios en el mes actual
+  =============================================*/
+
+  if (
+    $("#between1").val() === "1970-01-01" &&
+    $("#between2").val() === "9999-12-31"
+  ) {
+    picker.leftCalendar.month = moment().startOf("month");
+    picker.rightCalendar.month = moment().add(1, "month").startOf("month");
+
+    picker.updateCalendars();
+  }
 });
 
 /*=============================================
@@ -397,7 +411,9 @@ function loadAjaxTable(
   between1,
   between2,
 ) {
-  if (filter != "search") {
+  var showLoading = filter != "search";
+
+  if (showLoading) {
     fncSweetAlert("loading", "Cargando información...", "");
   }
 
@@ -424,6 +440,12 @@ function loadAjaxTable(
 
   data.append("dateFilterColumn", appliedDateFilterColumn);
 
+  /*=============================================
+  Indicar si debemos guardar el filtro de fechas
+  =============================================*/
+
+  data.append("saveDateFilter", filter === "range" ? "1" : "0");
+
   $.ajax({
     url: "/ajax/dynamic-tables.ajax.php",
     method: "POST",
@@ -432,7 +454,7 @@ function loadAjaxTable(
     cache: false,
     processData: false,
     success: function (response) {
-      if (filter != "search") {
+      if (showLoading) {
         fncSweetAlert("close", "", "");
       }
 
@@ -516,6 +538,22 @@ function loadAjaxTable(
 
         $(".blockFooter").hide();
       }
+    },
+
+    /*=============================================
+    Controlar errores en la carga de registros
+    =============================================*/
+
+    error: function () {
+      if (showLoading) {
+        fncSweetAlert("close", "", "");
+      }
+
+      fncSweetAlert(
+        "error",
+        "No se han podido cargar los registros. Inténtalo de nuevo.",
+        "",
+      );
     },
   });
 }
