@@ -3,7 +3,15 @@ Paginación
 =============================================*/
 
 function initPagination() {
-  var totalPages = $("#pagination").attr("totalPages");
+  var totalPages = Number($("#pagination").attr("totalPages")) || 0;
+
+  /*=============================================
+  Evitar inicializar la paginación sin registros
+  =============================================*/
+
+  if (totalPages <= 0) {
+    return;
+  }
 
   var defaultOpts = {
     totalPages: totalPages,
@@ -445,6 +453,12 @@ function loadAjaxTable(
   =============================================*/
 
   data.append("saveDateFilter", filter === "range" ? "1" : "0");
+
+  /*=============================================
+  Indicar si debemos guardar el filtro por columna
+  =============================================*/
+
+  data.append("saveColumnFilter", filter === "columnFilter" ? "1" : "0");
 
   $.ajax({
     url: "/ajax/dynamic-tables.ajax.php",

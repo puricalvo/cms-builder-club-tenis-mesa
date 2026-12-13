@@ -70,6 +70,7 @@ class DynamicTablesController{
 	public $columnFilterValue;
 	public $dateFilterColumn;
 	public $saveDateFilter;
+	public $saveColumnFilter;
 
 	public function loadAjaxTable(){
 
@@ -96,7 +97,7 @@ class DynamicTablesController{
 		$hasColumnFilter = is_string($this->columnFilterValue) && $this->columnFilterValue !== "";
 		$hasDateFilter = is_string($this->dateFilterColumn) && $this->dateFilterColumn !== "";
 
-		if($hasColumnFilter || $hasDateFilter || $this->saveDateFilter){
+		if($hasColumnFilter || $hasDateFilter || $this->saveDateFilter || $this->saveColumnFilter){
 
 			$url = "modules?linkTo=id_module&equalTo=".(int)$module->id_module;
 			$method = "GET";
@@ -211,10 +212,8 @@ class DynamicTablesController{
 
 		$validDateFilterPermission = false;
 
-		if($this->saveDateFilter &&
+		if(($this->saveDateFilter || $this->saveColumnFilter) &&
 		$validDateFilterModule &&
-		$validDateFilterColumn &&
-		$validDateFilterRange &&
 		isset($_SESSION["admin"])){
 
 			$url = "pages?linkTo=id_page&equalTo=".(int)$originalModule->id_page_module;
@@ -251,7 +250,10 @@ class DynamicTablesController{
 		Guardar filtro de fechas en la sesión
 		=============================================*/
 
-		if($validDateFilterPermission &&
+		if($this->saveDateFilter &&
+		$validDateFilterPermission &&
+		$validDateFilterColumn &&
+		$validDateFilterRange &&
 		session_status() === PHP_SESSION_ACTIVE){
 
 			$_SESSION["dateFilters"][$originalModule->title_module] = array(
@@ -259,6 +261,29 @@ class DynamicTablesController{
 				"between2" => $this->between2,
 				"dateFilterColumn" => $this->dateFilterColumn
 			);
+
+		}
+
+		/*=============================================
+		Guardar filtro por columna en la sesión
+		=============================================*/
+
+		if($this->saveColumnFilter &&
+		$validDateFilterPermission &&
+		session_status() === PHP_SESSION_ACTIVE){
+
+			if($this->columnFilterValue === ""){
+
+				unset($_SESSION["columnFilters"][$originalModule->title_module]);
+
+			}else if($filterColumn !== null && $filterValue !== ""){
+
+				$_SESSION["columnFilters"][$originalModule->title_module] = array(
+					"columnFilter" => $filterColumn,
+					"columnFilterValue" => $filterValue
+				);
+
+			}
 
 		}
 
@@ -765,6 +790,7 @@ if(isset($_POST["contentModule"])){
 	$ajax -> columnFilterValue = $_POST["columnFilterValue"] ?? "";
 	$ajax -> dateFilterColumn = $_POST["dateFilterColumn"] ?? "";
 	$ajax -> saveDateFilter = ($_POST["saveDateFilter"] ?? "0") === "1";
+	$ajax -> saveColumnFilter = ($_POST["saveColumnFilter"] ?? "0") === "1";
     $ajax -> loadAjaxTable();
 
 }

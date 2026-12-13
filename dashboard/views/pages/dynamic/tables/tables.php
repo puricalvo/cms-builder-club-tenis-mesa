@@ -58,11 +58,34 @@ if(!empty($filterConfig) && ($filterConfig["filter"] ?? false) === true){
 }
 
 /*=============================================
+Recuperar filtro por columna de la sesión
+=============================================*/
+
+$columnFilterValue = "";
+
+$savedColumnFilter = $_SESSION["columnFilters"][$module->title_module] ?? null;
+
+if($filterColumn !== null && is_array($savedColumnFilter)){
+
+    $savedColumn = $savedColumnFilter["columnFilter"] ?? "";
+    $savedValue = $savedColumnFilter["columnFilterValue"] ?? "";
+
+    if($savedColumn === $filterColumn->title_column &&
+    is_string($savedValue) &&
+    in_array($savedValue, $filterOptions, true)){
+
+        $columnFilterValue = $savedValue;
+
+    }
+
+}
+
+/*=============================================
 Inicializar filtro de fechas
 =============================================*/
 
-$dateFilterStart = date("Y-m-d", 0);
-$dateFilterEnd = date("Y-m-d");
+$dateFilterStart = "1970-01-01";
+$dateFilterEnd = "9999-12-31";
 $dateFilterColumn = "";
 $dateColumn = "date_created_".$module->suffix_module;
 $hasSavedDateFilter = false;
@@ -153,9 +176,21 @@ Preparar parámetros del filtro de fechas para la API
 
 $dateFilterQuery = "";
 
-if($hasSavedDateFilter){
+if($hasSavedDateFilter || $columnFilterValue !== ""){
 
     $dateFilterQuery = "&linkTo=".rawurlencode($dateColumn)."&between1=".rawurlencode($dateFilterStart)."&between2=".rawurlencode($dateFilterEnd);
+
+}
+
+/*=============================================
+Preparar parámetros del filtro por columna para la API
+=============================================*/
+
+$columnFilterQuery = "";
+
+if($filterColumn !== null && $columnFilterValue !== ""){
+
+    $columnFilterQuery = "&columnFilter=".rawurlencode($filterColumn->title_column)."&columnFilterValue=".rawurlencode($columnFilterValue);
 
 }
 
@@ -165,7 +200,7 @@ Traemos contenido de la tabla
 $limit = 10;
 $totalPages = 0;
 $totalData = 0;
-$url = $module->title_module."?orderBy=id_".$module->suffix_module."&orderMode=DESC&startAt=0&endAt=".$limit.$dateFilterQuery;
+$url = $module->title_module."?orderBy=id_".$module->suffix_module."&orderMode=DESC&startAt=0&endAt=".$limit.$dateFilterQuery.$columnFilterQuery;
 $method = "GET";
 $fields = array();
 
@@ -179,7 +214,7 @@ if($table->status == 200){
 	Traemos contenido total de la tabla
 	=============================================*/
 	
-	$url = $module->title_module."?select=id_".$module->suffix_module.$dateFilterQuery;
+	$url = $module->title_module."?select=id_".$module->suffix_module.$dateFilterQuery.$columnFilterQuery;
 	$totalData = CurlController::request($url,$method,$fields)->total;
 	$totalPages = ceil($totalData/$limit);
 
@@ -436,13 +471,13 @@ Cargamos el módulo tabla
 								id="columnFilter"
 								aria-label="<?php echo htmlspecialchars($filterColumn->alias_column, ENT_QUOTES, 'UTF-8') ?>">
 
-							<option value="">
+							<option value="" <?php echo $columnFilterValue === "" ? "selected" : ""; ?>>
 								<?php echo htmlspecialchars($filterColumn->alias_column, ENT_QUOTES, 'UTF-8') ?>: Todos
 							</option>
 
 							<?php foreach ($filterOptions as $option): ?>
 
-								<option value="<?php echo htmlspecialchars($option, ENT_QUOTES, 'UTF-8') ?>">
+								<option value="<?php echo htmlspecialchars($option, ENT_QUOTES, 'UTF-8'); ?>" <?php echo $columnFilterValue === $option ? "selected" : ""; ?>>
 									<?php echo htmlspecialchars(urldecode($option), ENT_QUOTES, 'UTF-8') ?>
 								</option>
 
