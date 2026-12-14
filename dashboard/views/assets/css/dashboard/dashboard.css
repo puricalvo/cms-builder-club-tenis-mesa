@@ -56,8 +56,16 @@ Interfaz Dashboard
   width:50%;
 }
 
+/*=============================================
+Ocultar el botón de cierre del menú en escritorio
+=============================================*/
+
+#menu-close {
+  display: none;
+}
+
 /* Float the sidebar for mobile */
-@media (max-width: 768px) {
+@media (max-width: 1199.98px) {
   #sidebar-wrapper {
     position: fixed;
     z-index: 1000;
@@ -74,7 +82,20 @@ Interfaz Dashboard
     display: block;
     margin-left: 20px;
   }
-  
+
+  /*=============================================
+  Mostrar el botón de cierre del menú flotante
+  =============================================*/
+
+  #sidebar-wrapper.show #menu-close {
+    display: block;
+    position: absolute;
+    top: 10px;
+    left: 100%;
+    margin-left: 5px;
+    background-color: #fff;
+  }
+
 }
 
 .backDashboard{

@@ -37,6 +37,14 @@ if($pages->status == 200){
 		<span class="menu-text"><?php echo $admin->title_admin ?></span>
 	</div>
 
+	<!--=====================================
+	Botón para cerrar el menú lateral flotante
+	======================================-->
+
+	<button type="button" class="btn btn-default border-0" id="menu-close" aria-label="Cerrar menú">
+		<i class="bi bi-list"></i>
+	</button>
+
 	<hr class="mt-0 borderDashboard">
 
 
