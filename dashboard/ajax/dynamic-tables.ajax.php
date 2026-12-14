@@ -561,7 +561,7 @@ class DynamicTablesController{
 
 										$url = "relations?rel=modules,pages&type=module,page&linkTo=type_module,title_module&equalTo=tables,".$item->matrix_column."&select=url_page,suffix_module";
 										$method = "GET";
-										$array = array();
+										$fields = array();
 
 										$urlPage = CurlController::request($url,$method,$fields)->results[0]->url_page;
 										$suffixModule = CurlController::request($url,$method,$fields)->results[0]->suffix_module;
