@@ -5,7 +5,19 @@ Iniciar variables de sesión
 =============================================*/
 
 ob_start();
-session_start();
+require_once __DIR__."/../config/session.php";
+
+/*=============================================
+Cerrar sesión si ha caducado el token
+=============================================*/
+
+if(adminSessionExpired()){
+
+    require __DIR__."/pages/logout/logout.php";
+
+    exit;
+
+}
 
 /*=============================================
 Capturar parámetros de la url

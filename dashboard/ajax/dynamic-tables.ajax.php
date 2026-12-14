@@ -8,11 +8,13 @@ require_once "../controllers/template.controller.php";
 Iniciar variables de sesión
 =============================================*/
 
-if(session_status() === PHP_SESSION_NONE){
-	session_start();
-}
+require_once __DIR__."/../config/session.php";
 
+/*=============================================
+Validar la sesión del administrador
+=============================================*/
 
+validateAdminAjaxSession();
 
 class DynamicTablesController{
 

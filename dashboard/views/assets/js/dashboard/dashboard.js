@@ -1,4 +1,28 @@
 /*=============================================
+Controlar la finalización de la sesión en peticiones AJAX
+=============================================*/
+
+var adminSessionRedirecting = false;
+
+$(document).ajaxError(function (event, xhr) {
+  if (
+    xhr.status === 401 &&
+    xhr.responseJSON &&
+    xhr.responseJSON.code === "ADMIN_SESSION_EXPIRED"
+  ) {
+    if (adminSessionRedirecting) {
+      return;
+    }
+
+    adminSessionRedirecting = true;
+
+    localStorage.removeItem("tokenAdmin");
+
+    window.location.replace("/");
+  }
+});
+
+/*=============================================
 Interfaz Dashboard
 =============================================*/
 

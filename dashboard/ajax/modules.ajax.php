@@ -4,6 +4,19 @@ require_once "../config/env.php";
 require_once "../controllers/curl.controller.php";
 require_once "../controllers/install.controller.php";
 
+/*=============================================
+Iniciar variables de sesión
+=============================================*/
+
+require_once __DIR__."/../config/session.php";
+
+
+/*=============================================
+Validar la sesión del administrador
+=============================================*/
+
+validateAdminAjaxSession();
+
 class ModulesAjax{
 
 	/*=============================================

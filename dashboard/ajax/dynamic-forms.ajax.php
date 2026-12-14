@@ -3,6 +3,19 @@
 require_once "../config/env.php";
 require_once "../controllers/curl.controller.php";
 
+/*=============================================
+Iniciar variables de sesión
+=============================================*/
+
+require_once __DIR__."/../config/session.php";
+
+
+/*=============================================
+Validar la sesión del administrador
+=============================================*/
+
+validateAdminAjaxSession();
+
 class DynamicFormsController{
 
 	public $matrix_column;
