@@ -1,3 +1,5 @@
+<?php http_response_code(404); ?>
+
 <div class="container-fluid backgroundImage" <?php if (!empty($admin->back_admin)): ?>
 	style="background-image: url(<?php echo $admin->back_admin ?>)"
 <?php endif ?>>
