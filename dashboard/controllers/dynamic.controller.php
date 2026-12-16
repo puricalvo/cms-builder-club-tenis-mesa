@@ -59,10 +59,14 @@ static public function formatDateToMysql($value){
 
 				foreach ($module->columns as $key => $value) {
 
-					if($value->type_column == "password" && !empty($_POST[$value->title_column])){
+					if($value->type_column == "password"){
 
-						$fields.= $value->title_column."=".crypt(trim($_POST[$value->title_column]), $_ENV["PASSWORD_SALT"])."&";
-					
+						if(trim($_POST[$value->title_column] ?? "") !== ""){
+
+							$fields.= $value->title_column."=".urlencode(crypt(trim($_POST[$value->title_column]), $_ENV["PASSWORD_SALT"]))."&";
+
+						}
+
 					}else if($value->type_column == "email"){
 
 						$fields.= $value->title_column."=".trim($_POST[$value->title_column])."&";
